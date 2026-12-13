@@ -73,6 +73,8 @@
   .themebar.off{opacity:0}
   .settings{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:4px 0 0;font:13px system-ui,sans-serif;color:var(--muted)}
   .settings .tabs{margin:4px 0}
+  .chk{display:inline-flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--ink);cursor:pointer}
+  .chk input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
   .settings .tabs button{padding:3px 11px}
   .themedots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
   .themedots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -89,7 +91,7 @@
   <div class="settings" id="themeCtl"><span>Page theme:</span>
     <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
     <span id="themelabel"></span></div>
-  <div class="settings" id="sceneCtl" hidden><span id="objLabel">Sun, moon &amp; ground:</span><div class="tabs" role="group" aria-labelledby="objLabel"><button id="hideObj" aria-pressed="false">Hide</button></div><span id="objNote"></span></div>
+  <div class="settings" id="sceneCtl" hidden><label class="chk"><input type="checkbox" id="showObj" checked> Show sun/moon/ground</label></div>
 </header>
 <main>
   <section id="inkPane">
@@ -616,7 +618,7 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-p]")?.dataset.p;
   const o = e.target.closest("[data-o]")?.dataset.o;
   if (o !== undefined){ option = +o; renderScenes(); }
-  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; $("hideObj").setAttribute("aria-pressed", String(hideObjects)); $("objNote").textContent = hideObjects ? "Hidden: showing the background only" : ""; if (view === "scenes") renderScenes(); }
+  if (e.target.closest("#showObj")){ hideObjects = !$("showObj").checked; if (view === "scenes") renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
   const t = e.target.closest("[data-t]")?.dataset.t;
