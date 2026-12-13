@@ -93,7 +93,6 @@
   .grid .ink{display:flex;flex-direction:column;justify-content:flex-start}
   .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
   .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
-  .bds i.on{background:var(--accent);color:var(--accent-ink)}
   .mh{margin:16px 0 6px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .soldas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
   .soldas i{font:normal 12.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
@@ -719,7 +718,7 @@ const sh = n => TYPE[n] === "seasonal" || TYPE[n] === "metallic" ? " sh" : "";
 const swHtml = n => `<span class="sw${sh(n)}" style="background-color:${COLORS[n]}"></span>`;
 function pills(n){
   const ty = TYPE[n] === "seasonal" ? "<i>Seasonal</i>" : TYPE[n] === "metallic" ? "<i>Metallic</i>" : "";
-  return `<span class="bds">${ty}${LINE_OF[n].map(id => { const st = invState(n, id); return `<i class="${lineFilter.has(id) ? "on" : ""} ${st}">${st === "own" ? "✓ " : ""}${LINE_SHORT[id]}</i>`; }).join("")}</span>`;
+  return `<span class="bds">${ty}${LINE_OF[n].map(id => { const st = invState(n, id); return `<i class="${st}">${st === "own" ? "✓ " : ""}${LINE_SHORT[id]}</i>`; }).join("")}</span>`;
 }
 function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
