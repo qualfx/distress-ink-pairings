@@ -94,6 +94,8 @@
   .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
   .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
   .mh{margin:16px 0 6px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .ghlink{display:inline-block;margin-bottom:6px;font:12.5px system-ui,sans-serif;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .ghlink:hover{color:var(--ink)}
   .soldas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
   .soldas i{font:normal 12.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
   .soldas i.own{background:#dcefd9;border-color:#8fc088;color:#1f5a2a;font-weight:600}
@@ -131,6 +133,7 @@
 <body>
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
 <header>
+  <a class="ghlink" href="https://github.com/qualfx/distress-ink-pairings" target="_blank" rel="noopener">View the code on GitHub ↗</a>
   <h1>Distress Ink Pairings</h1>
   <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are shown in rainbow order by default; use Sort to change that.</p>
   <div class="badges" id="badges"></div>
