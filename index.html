@@ -97,7 +97,27 @@
   .mh{margin:16px 0 6px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .soldas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
   .soldas i{font:normal 12.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
-  .soldas i::before{content:"✓";margin-right:6px;color:var(--accent);font-weight:700}
+  .soldas i.own{background:#dcefd9;border-color:#8fc088;color:#1f5a2a;font-weight:600}
+  .soldas i.own::before{content:"✓";margin-right:6px;font-weight:700}
+  .mh small{font:normal 11px system-ui,sans-serif;letter-spacing:0;text-transform:none;margin-left:6px}
+  .bds i.own{background:#dcefd9;color:#1f5a2a;font-weight:600}
+  main.solo{grid-template-columns:1fr}
+  .invtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}
+  .invwarn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:6px 0 10px;padding:10px 12px;border:1px solid #e0c27a;border-radius:10px;background:#fbf1d6;color:#5b4410;font:13.5px system-ui,sans-serif}
+  .invwarnbtns{display:flex;flex-wrap:wrap;gap:6px}
+  .invwarn .fbtn{background:var(--card)}
+  .invcount,.invmsg{font:13px system-ui,sans-serif;color:var(--muted)}
+  .invmsg{margin:4px 0 8px}
+  .invrow{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+  .invrow .sw{width:30px;height:30px;border-radius:8px;margin:0}
+  .invrow .nm{font:600 14px system-ui,sans-serif;color:var(--ink)}
+  .invrow .nm small{font-weight:400;color:var(--muted);margin-left:6px}
+  .invchips{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+  .invchips button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:13px system-ui,sans-serif;cursor:pointer}
+  .invchips button[aria-pressed=true]{background:#dcefd9;border-color:#8fc088;color:#1f5a2a;font-weight:600}
+  .invchips button[aria-pressed=true]::before{content:"✓ "}
+  .invchips button.all{border-style:dashed;color:var(--muted)}
+  #invList .invrow:last-child{border-bottom:0}
   .sw.sh{background-image:radial-gradient(circle at 18% 28%,rgba(255,255,255,.9) 0 1.2px,transparent 1.7px),radial-gradient(circle at 68% 18%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 42% 62%,rgba(255,255,255,.9) 0 1.3px,transparent 1.8px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 12% 82%,rgba(255,255,255,.8) 0 1.1px,transparent 1.6px),radial-gradient(circle at 90% 40%,rgba(255,255,255,.8) 0 .9px,transparent 1.4px)}
   .settings{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:4px 0 0;font:13px system-ui,sans-serif;color:var(--muted)}
   .settings .tabs{margin:4px 0}
@@ -115,7 +135,7 @@
   <h1>Distress Ink Pairings</h1>
   <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are shown in rainbow order by default; use Sort to change that.</p>
   <div class="badges" id="badges"></div>
-  <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button></div>
+  <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button><button data-v="inventory" aria-pressed="false">My inventory</button></div>
   <div class="settings" id="themeCtl"><span>Page theme:</span>
     <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
     <span id="themelabel"></span></div>
@@ -137,6 +157,20 @@
     <div class="filtpanel" id="filtPanel" role="group" aria-label="Filter by product line" hidden></div>
     <p class="filtnote" id="filtNote" hidden></p>
     <div id="grid"></div>
+  </section>
+  <section id="invPane" hidden>
+    <p class="desc" style="margin-top:0">Tick every product you own. It saves on this device only, so use Export now and then to keep a backup.</p>
+    <div class="invtools">
+      <button class="fbtn" id="invExport">Export</button>
+      <button class="fbtn" id="invImport">Import</button>
+      <input type="file" id="invFile" accept="application/json,.json" hidden>
+      <span id="invCount" class="invcount"></span>
+    </div>
+    <div class="invwarn" id="invWarn" role="alert" hidden><span id="invWarnTxt"></span><span class="invwarnbtns"><button class="fbtn" id="invWarnExport">Export now</button><button class="fbtn" id="invWarnLater">Remind me tomorrow</button></span></div>
+    <p class="invmsg" id="invMsg" role="status" aria-live="polite" hidden></p>
+    <input type="search" id="iq" placeholder="Search colors…" aria-label="Search colors">
+    <div class="tabs" id="invShow" role="group" aria-label="Show"><button data-is="all" aria-pressed="true">All</button><button data-is="have" aria-pressed="false">Have some</button><button data-is="none" aria-pressed="false">Have none</button></div>
+    <div id="invList"></div>
   </section>
   <section id="scenesPane" hidden><div class="scenegrid" id="sceneGrid"></div></section>
   <section class="results panel" id="results" aria-live="polite"></section>
@@ -602,11 +636,83 @@ let selected = "Tattered Rose", mode = "Opposite", sortBy = "rainbow", scene = "
 
 const $ = id => document.getElementById(id);
 
+// ---- Inventory: which products the user owns, saved in this browser (localStorage) ----
+const INV_KEY = "distress-ink-inventory-v1";
+function loadInv(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(INV_KEY) || "{}"), out = {};
+    for (const [k, v] of Object.entries(raw)) if (COLORS[k] && Array.isArray(v)){ const ids = v.filter(id => LINE_OF[k].includes(id)); if (ids.length) out[k] = ids; }
+    return out;
+  } catch (e) { return {}; }
+}
+let owned = loadInv(), invShow = "all";
+const hasInv = (k, id) => !!owned[k] && owned[k].includes(id);
+function saveInv(){ try { localStorage.setItem(INV_KEY, JSON.stringify(owned)); } catch (e) { invMsg("Couldn't save in this browser. Use Export to keep a copy.", true); } }
+// Backup tracking: when we last exported, and how many edits happened since.
+const META_KEY = "distress-ink-inventory-meta-v1", DAY = 864e5, NAG_AFTER = 7 * DAY, NAG_EDITS = 25;
+function loadMeta(){ try { const m = JSON.parse(localStorage.getItem(META_KEY) || "{}"); return { lastExport: +m.lastExport || 0, firstChange: +m.firstChange || 0, dirty: +m.dirty || 0, snoozeUntil: +m.snoozeUntil || 0 }; } catch (e) { return { lastExport: 0, firstChange: 0, dirty: 0, snoozeUntil: 0 }; } }
+let meta = loadMeta();
+function saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
+function markBackedUp(){ meta = { lastExport: Date.now(), firstChange: 0, dirty: 0, snoozeUntil: 0 }; saveMeta(); }
+function markDirty(){ if (!meta.firstChange) meta.firstChange = Date.now(); meta.dirty++; saveMeta(); }
+function backupDue(now = Date.now()){
+  if (!meta.dirty || now < meta.snoozeUntil) return false;
+  return meta.dirty >= NAG_EDITS || now - (meta.lastExport || meta.firstChange) >= NAG_AFTER;
+}
+function updateInvWarn(){
+  const due = backupDue(); $("invWarn").hidden = !due; if (!due) return;
+  const days = meta.lastExport ? Math.floor((Date.now() - meta.lastExport) / DAY) : null;
+  $("invWarnTxt").textContent = `You have ${meta.dirty} unsaved change${meta.dirty === 1 ? "" : "s"}. ${days === null ? "You haven't exported a backup yet." : days < 1 ? "Your last backup was today." : `Your last backup was ${days} day${days === 1 ? "" : "s"} ago.`}`;
+}
+function setOwned(k, ids){ if (ids.length) owned[k] = ids; else delete owned[k]; saveInv(); markDirty(); }
+function invMsg(t, show = true){ const m = $("invMsg"); m.textContent = t; m.hidden = !show || !t; }
+const baseName = k => TYPE[k] === "oxide" ? k.replace(/ Oxide$/, "") : k;
+function exportInv(){
+  const items = NAMES.filter(k => owned[k] && owned[k].length).map(k => ({ name: baseName(k), type: TYPE[k], hex: COLORS[k], products: owned[k].slice() }));
+  const doc = { app: "distress-ink-pairings", format: "inventory", version: 1, exported: new Date().toISOString(),
+    productLines: Object.fromEntries(LINE_IDS.map(id => [id, LINE_LABEL[id]])), items };
+  const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "distress-ink-inventory.json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  markBackedUp(); updateInvWarn();
+  invMsg(`Exported ${items.length} color${items.length === 1 ? "" : "s"} to distress-ink-inventory.json.`);
+}
+function importInv(text){
+  let doc; try { doc = JSON.parse(text); } catch (e) { return invMsg("That file isn't valid JSON.", true); }
+  if (!doc || !Array.isArray(doc.items)) return invMsg("That doesn't look like an inventory file.", true);
+  const next = {}; let skipped = 0;
+  for (const it of doc.items){
+    const ty = it && it.type, name = it && it.name, k = TYPE_BASE[ty] && typeof name === "string" && Object.prototype.hasOwnProperty.call(TYPE_BASE[ty], name) ? keyOf(ty, name) : null;
+    if (!k || !Array.isArray(it.products)) { skipped++; continue; }
+    const ids = it.products.filter(id => LINE_OF[k].includes(id)); if (ids.length) next[k] = [...new Set([...(next[k] || []), ...ids])]; else skipped++;
+  }
+  const n = Object.keys(next).length, old = Object.keys(owned).length;
+  if (old && !confirm(`Replace your current inventory (${old} colors) with the file (${n} colors)?`)) return invMsg("Import cancelled.");
+  owned = next; saveInv(); markBackedUp(); renderInventory();
+  invMsg(`Imported ${n} color${n === 1 ? "" : "s"}${skipped ? `; skipped ${skipped} entr${skipped === 1 ? "y" : "ies"} that didn't match` : ""}.`);
+}
+function invRow(k){
+  const ids = LINE_OF[k], all = ids.every(id => hasInv(k, id));
+  return `<div class="invrow" data-ik="${k}">${swHtml(k)}<div class="nm">${baseName(k)}${TYPE[k] === "ink" ? "" : `<small>${TYPE_LABEL[TYPE[k]].replace(/ \(.*/, "")}</small>`}</div>
+    <div class="invchips">${ids.map(id => `<button data-il="${id}" aria-pressed="${hasInv(k, id)}">${LINE_SHORT[id]}</button>`).join("")}<button class="all" data-iall="1" aria-pressed="${all}">${all ? "Clear" : "All"}</button></div></div>`;
+}
+function updateInvCount(){
+  const n = Object.keys(owned).length, p = Object.values(owned).reduce((a, v) => a + v.length, 0);
+  $("invCount").textContent = n ? `${n} color${n === 1 ? "" : "s"} · ${p} product${p === 1 ? "" : "s"}` : "Nothing ticked yet";
+  updateInvWarn();
+}
+function renderInventory(){
+  const q = $("iq").value.trim().toLowerCase();
+  const list = RAINBOW.filter(k => k.toLowerCase().includes(q) && (invShow === "all" || (invShow === "have") === !!owned[k]));
+  $("invList").innerHTML = list.length ? list.map(invRow).join("") : `<p class="desc">Nothing to show.</p>`;
+  updateInvCount();
+}
+
 const sh = n => TYPE[n] === "seasonal" || TYPE[n] === "metallic" ? " sh" : "";
 const swHtml = n => `<span class="sw${sh(n)}" style="background-color:${COLORS[n]}"></span>`;
 function pills(n){
   const ty = TYPE[n] === "seasonal" ? "<i>Seasonal</i>" : TYPE[n] === "metallic" ? "<i>Metallic</i>" : "";
-  return `<span class="bds">${ty}${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}">${LINE_SHORT[id]}</i>`).join("")}</span>`;
+  return `<span class="bds">${ty}${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}${hasInv(n, id) ? " own" : ""}">${hasInv(n, id) ? "✓ " : ""}${LINE_SHORT[id]}</i>`).join("")}</span>`;
 }
 function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
@@ -703,10 +809,13 @@ function setView(v){
   view = v;
   $("inkPane").hidden = v !== "inks";
   $("scenesPane").hidden = v !== "scenes";
+  $("invPane").hidden = v !== "inventory";
+  $("results").hidden = v === "inventory";
+  document.querySelector("main").classList.toggle("solo", v === "inventory");
   $("themeCtl").hidden = v !== "inks";
   $("sceneCtl").hidden = v !== "scenes";
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-  if (v === "inks"){ renderGrid(); renderResults(); } else renderScenes();
+  if (v === "inks"){ renderGrid(); renderResults(); } else if (v === "inventory") renderInventory(); else renderScenes();
 }
 
 function renderResults(){
@@ -732,8 +841,8 @@ function renderResults(){
     </div></div>`).join("")}
     <h3 style="margin:0;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Palette</h3>
     <div class="strip">${strip.map(n=>`<span style="background:${COLORS[n]}" title="${n}"></span>`).join("")}</div>
-    <h3 class="mh">Sold as</h3>
-    <div class="soldas">${LINE_OF[selected].map(id=>`<i>${LINE_LABEL[id]}</i>`).join("")}</div>
+    <h3 class="mh">Sold as${Object.keys(owned).length ? "<small>green = you own it</small>" : ""}</h3>
+    <div class="soldas">${LINE_OF[selected].map(id=>`<i class="${hasInv(selected, id) ? "own" : ""}">${LINE_LABEL[id]}</i>`).join("")}</div>
     <button id="back" class="backbtn">↑ Pick another ink</button>
     <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock. Click any match to jump to it.${strip.some(n=>TYPE[n]==="seasonal"||TYPE[n]==="metallic") ? " Seasonal and metallic colors are shimmery, so a flat swatch only shows their base color." : ""}${strip.some(n=>TYPE[n]==="oxide") ? " Oxides share names with Distress Inks but are different, chalkier colors that react with water." : ""}</p>`;
   applyTheme();
@@ -768,6 +877,24 @@ document.addEventListener("click", e => {
   if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); $("sortLbl").textContent = e.target.closest("[data-s]").textContent; setPanel("sort", false); renderGrid(); }
 });
 $("q").addEventListener("input", renderGrid);
+$("iq").addEventListener("input", renderInventory);
+$("invFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const r = new FileReader(); r.onload = () => importInv(String(r.result)); r.onerror = () => invMsg("Couldn't read that file.", true); r.readAsText(f); });
+document.addEventListener("click", e => {
+  if (e.target.closest("#invExport, #invWarnExport")) exportInv();
+  if (e.target.closest("#invWarnLater")){ meta.snoozeUntil = Date.now() + DAY; saveMeta(); updateInvWarn(); }
+  if (e.target.closest("#invImport")) $("invFile").click();
+  const sh = e.target.closest("[data-is]")?.dataset.is;
+  if (sh){ invShow = sh; document.querySelectorAll("#invShow button").forEach(b => b.setAttribute("aria-pressed", b.dataset.is === sh)); renderInventory(); }
+  const row = e.target.closest(".invrow"); if (!row) return;
+  const k = row.dataset.ik, il = e.target.closest("[data-il]"), ia = e.target.closest("[data-iall]");
+  if (!il && !ia) return;
+  const ids = LINE_OF[k];
+  const next = ia ? (ids.every(id => hasInv(k, id)) ? [] : ids.slice()) : ids.filter(id => id === il.dataset.il ? !hasInv(k, id) : hasInv(k, id));
+  invMsg("", false); setOwned(k, next);
+  row.querySelectorAll("[data-il]").forEach(b => b.setAttribute("aria-pressed", next.includes(b.dataset.il)));
+  const allBtn = row.querySelector("[data-iall]"), all = ids.every(id => next.includes(id)); allBtn.setAttribute("aria-pressed", all); allBtn.textContent = all ? "Clear" : "All";
+  updateInvCount();
+});
 const nOf = t => NAMES.filter(n => TYPE[n] === t).length;
 $("badges").textContent = `${NAMES.length} colors found (${nOf("ink")} inks, ${nOf("oxide")} oxides, ${nOf("seasonal")} seasonal, ${nOf("metallic")} metallic) · last checked ${LAST_CHECKED}`;
 renderChips();
