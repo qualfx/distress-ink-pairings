@@ -44,10 +44,7 @@
   * { -webkit-tap-highlight-color:transparent; }
   .tabs button,.chips a{ min-height:36px; display:inline-flex; align-items:center; }
   .results{ scroll-margin-top:12px; }
-  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .badge{background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font:12px system-ui,sans-serif}
-  .badge b{font-weight:700}
-  .chips a b{color:var(--muted);font-weight:600;margin-left:4px}
+  .badges{margin-top:6px;color:var(--muted);font:13px system-ui,sans-serif}
   .note { margin-top:18px; color:var(--muted); font:12px/1.4 system-ui,sans-serif; }
 </style>
 </head>
@@ -65,7 +62,6 @@
       <button data-s="rainbow" aria-pressed="false">Rainbow</button>
       <button data-s="alpha" aria-pressed="false">A–Z</button>
     </div>
-    <div class="chips" id="chips"></div>
     <div id="grid"></div>
   </section>
   <section class="results panel" id="results" aria-live="polite"></section>
@@ -164,7 +160,6 @@ const RAINBOW = [...NAMES].sort((a,b)=>{
 });
 function renderGrid(){
   const q = $("q").value.trim().toLowerCase(), match = n=>n.toLowerCase().includes(q);
-  $("chips").style.display = sortBy==="family" ? "" : "none";
   let html;
   if (sortBy==="family"){
     html = FAMILIES.map(f=>{
@@ -221,8 +216,7 @@ document.addEventListener("click", e => {
   if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
 });
 $("q").addEventListener("input", renderGrid);
-$("chips").innerHTML = FAMILIES.map(f=>`<a href="#${slug(f)}">${f} <b>${FAM[f].length}</b></a>`).join("");
-$("badges").innerHTML = `<span class="badge"><b>${NAMES.length}</b> inks</span><span class="badge"><b>${FAMILIES.length}</b> color groups</span><span class="badge">List checked ${LAST_CHECKED}</span>`;
+$("badges").textContent = `${NAMES.length} inks found · last checked ${LAST_CHECKED}`;
 renderGrid(); renderResults();
 </script>
 </body>
