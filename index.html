@@ -486,7 +486,7 @@ function sceneFor(key, opt = 0){
   return slots.map((x,i) => ({...x, ink:inksFor[i]}));
 }
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks";
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false;
 
 const $ = id => document.getElementById(id);
 
@@ -533,7 +533,7 @@ function renderGrid(){
 }
 
 function sceneArt(parts, cls){
-  const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
+  const sky = parts.filter(x=>x.part==="sky"), disc = hideObjects ? null : parts.find(x=>x.part==="disc"), land = hideObjects ? null : parts.find(x=>x.part==="land");
   return `<div class="scene ${cls||""}" aria-hidden="true">
     <div class="sky" style="background:linear-gradient(to bottom,${sky.map(x=>INKS[x.ink]).join(",")})"></div>
     ${disc ? `<div class="sun" style="background:${INKS[disc.ink]}"></div>` : ""}
@@ -545,21 +545,23 @@ function renderScenes(){
     `<button class="scenebtn" data-p="${k}" aria-pressed="${k===scene}">${sceneArt(sceneFor(k),"thumb")}<span>${k}</span></button>`).join("");
   const parts = sceneFor(scene, option), p = SCENES[scene];
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
+  const hasObjects = !!(disc || land), shown = hideObjects ? sky : parts;
   const rowHtml = x =>
     `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
   const rows = sky.map(rowHtml).join("");
   const objects = parts.filter(x => x.part !== "sky");
-  const objectsHtml = objects.length ? `<h3 class="sunh">Objects</h3><div class="row sunrows">${objects.map(rowHtml).join("")}</div>` : "";
+  const objectsHtml = objects.length && !hideObjects ? `<h3 class="sunh">Objects</h3><div class="row sunrows">${objects.map(rowHtml).join("")}</div>` : "";
   const opts = Array.from({length:OPTIONS}, (_,o) => `<button data-o="${o}" aria-pressed="${o===option}">Option ${o+1}</button>`).join("");
   $("results").innerHTML = `
-    <div class="sel"><div><h2>${scene}</h2><small>${parts.length} inks</small></div></div>
+    <div class="sel"><div><h2>${scene}</h2><small>${shown.length} inks</small></div></div>
     <p class="desc">${p.blurb}</p>
     <div class="tabs" role="group" aria-label="Ink option">${opts}</div>
+    ${hasObjects ? `<div class="tabs"><button id="hideObj" aria-pressed="${hideObjects}">${hideObjects ? "Show objects" : "Hide objects"}</button></div>` : ""}
     ${sceneArt(parts)}
     <h3 class="sunh">Top to bottom</h3>
     <div class="row sunrows">${rows}</div>
     ${objectsHtml}
-    <p class="desc" style="margin-top:12px"><b>How to:</b> blend the first ${sky.length} inks from the top down, working each into the next where they meet${disc ? `; add the ${disc.label.toLowerCase()} as a circle` : ""}${land ? `${disc ? " and" : ";"} add the ground as a strip along the bottom` : ""}. Options 2 and 3 are different sets of inks that give the same effect. Tap any ink to see what pairs with it.</p>
+    <p class="desc" style="margin-top:12px"><b>How to:</b> blend the first ${sky.length} inks from the top down, working each into the next where they meet${hideObjects ? "" : `${disc ? `; add the ${disc.label.toLowerCase()} as a circle` : ""}${land ? `${disc ? " and" : ";"} add the ground as a strip along the bottom` : ""}`}. Options 2 and 3 are different sets of inks that give the same effect. Tap any ink to see what pairs with it.</p>
     <button id="backScenes" class="backbtn">↑ Pick another scene</button>
     <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock.</p>`;
 }
@@ -614,6 +616,7 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-p]")?.dataset.p;
   const o = e.target.closest("[data-o]")?.dataset.o;
   if (o !== undefined){ option = +o; renderScenes(); }
+  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
   const t = e.target.closest("[data-t]")?.dataset.t;
