@@ -182,25 +182,25 @@
 <script>
 // Approximate on-paper swatch colors (hand-estimated; real inks vary by paper and layering).
 const INKS = {
-"Abandoned Coral":"#E3897C","Aged Mahogany":"#7A3328","Antique Linen":"#E8D9BC","Barn Door":"#8E3B34",
-"Black Soot":"#2B2B2B","Blueprint Sketch":"#3B6FA3","Broken China":"#6F9AAE","Brushed Corduroy":"#C49A7C",
-"Bundled Sage":"#8A9A7B","Candied Apple":"#A7322F","Carved Pumpkin":"#D5742B","Chipped Sapphire":"#3F6B93",
-"Cracked Pistachio":"#B6BE8F","Crushed Olive":"#7C7A3C","Dried Marigold":"#E0A93B","Dusty Concord":"#7F6A8B",
-"Evergreen Bough":"#3F6B4F","Faded Jeans":"#6F8FAE","Festive Berries":"#8E2D4A","Fired Brick":"#9A3F2E",
-"Fossilized Amber":"#D69A3D","Frayed Burlap":"#B79B76","Gathered Twigs":"#8C6F52","Ground Espresso":"#4A3426",
-"Hickory Smoke":"#8C7A67","Iced Spruce":"#6E9A97","Kitsch Flamingo":"#E4698C","Lucky Clover":"#5E9A4F",
-"Mermaid Lagoon":"#3C9AA3","Milled Lavender":"#A99BBF","Mowed Lawn":"#6FA14B","Mustard Seed":"#D8A92B",
-"Old Paper":"#E0CDA6","Peacock Feathers":"#1F7A86","Picked Raspberry":"#B13A5E","Pine Needles":"#3D5A3E",
-"Prize Ribbon":"#3E4F9A","Pumice Stone":"#9A9690","Ripe Persimmon":"#E0612D","Rusty Hinge":"#A5502C",
-"Salty Ocean":"#8DB4B8","Salvaged Patina":"#6A9A8C","Scattered Straw":"#D9B864","Seedless Preserves":"#6E3A5B",
-"Shabby Shutters":"#8DAA7E","Speckled Egg":"#8FB7B0","Spiced Marmalade":"#E58B2B","Spun Sugar":"#EAB6C0",
-"Squeezed Lemonade":"#E8D25A","Stormy Sky":"#6B7C8F","Tattered Rose":"#C97A86",
-"Lumberjack Plaid":"#9C2F2A","Scorched Timber":"#4B3A32","Lost Shadow":"#6E6678","Picket Fence":"#F4F1EA",
-"Rustic Wilderness":"#6B6B3F","Forest Moss":"#5B7040","Shaded Lilac":"#A592B8","Crackling Campfire":"#B5622E",
-"Saltwater Taffy":"#E9B0C0","Peeled Paint":"#93B55E",
-"Tea Dye":"#D8B98A","Tumbled Glass":"#A6B8B4","Twisted Citron":"#B9C45A","Uncharted Mariner":"#4F6D8A",
-"Victorian Velvet":"#9C5672","Villainous Potion":"#5A3A6B","Vintage Photo":"#8A6A55","Walnut Stain":"#5A3E2B",
-"Weathered Wood":"#9AA6B0","Wild Honey":"#E2A53C","Wilted Violet":"#9A82A6","Worn Lipstick":"#C1403E"
+"Abandoned Coral":"#F1676D","Aged Mahogany":"#7C2E39","Antique Linen":"#E3D8BE","Barn Door":"#E34138",
+"Black Soot":"#2D2925","Blueprint Sketch":"#315AA8","Broken China":"#3FB6D0","Brushed Corduroy":"#927133",
+"Bundled Sage":"#A8B99D","Candied Apple":"#E7243C","Carved Pumpkin":"#F79651","Chipped Sapphire":"#213660",
+"Cracked Pistachio":"#71C7AF","Crushed Olive":"#B0AA3B","Dried Marigold":"#F9AF86","Dusty Concord":"#827397",
+"Evergreen Bough":"#61BCBA","Faded Jeans":"#175789","Festive Berries":"#E25671","Fired Brick":"#C2433E",
+"Fossilized Amber":"#D8AE2F","Frayed Burlap":"#8D7E71","Gathered Twigs":"#8A6C50","Ground Espresso":"#352714",
+"Hickory Smoke":"#757879","Iced Spruce":"#94A6A2","Kitsch Flamingo":"#F2ABC8","Lucky Clover":"#149D7C",
+"Mermaid Lagoon":"#079CC4","Milled Lavender":"#D9CDD1","Mowed Lawn":"#448B45","Mustard Seed":"#ECC422",
+"Old Paper":"#CDCAA7","Peacock Feathers":"#07AAB9","Picked Raspberry":"#EF5898","Pine Needles":"#096059",
+"Prize Ribbon":"#244689","Pumice Stone":"#B6B0A9","Ripe Persimmon":"#F1674F","Rusty Hinge":"#BF6B30",
+"Salty Ocean":"#0B97D3","Salvaged Patina":"#90D3D0","Scattered Straw":"#EDD185","Seedless Preserves":"#7B3072",
+"Shabby Shutters":"#CDD495","Speckled Egg":"#B5CCCE","Spiced Marmalade":"#F7984E","Spun Sugar":"#ECC6DC",
+"Squeezed Lemonade":"#F3EB85","Stormy Sky":"#749EB1","Tattered Rose":"#ECCDC3",
+"Lumberjack Plaid":"#C12739","Scorched Timber":"#3D382B","Lost Shadow":"#D4D6D8","Picket Fence":"#F7F7F7",
+"Rustic Wilderness":"#66845D","Forest Moss":"#5A6534","Shaded Lilac":"#B1B0D6","Crackling Campfire":"#D74831",
+"Saltwater Taffy":"#F4A0A7","Peeled Paint":"#8F9155",
+"Tea Dye":"#CE9B7E","Tumbled Glass":"#AEDFEA","Twisted Citron":"#AED270","Uncharted Mariner":"#0C5872",
+"Victorian Velvet":"#D4B3B9","Villainous Potion":"#4D3575","Vintage Photo":"#774E24","Walnut Stain":"#5C4B34",
+"Weathered Wood":"#B3C2CB","Wild Honey":"#F1AC23","Wilted Violet":"#8A54A2","Worn Lipstick":"#F596AA"
 };
 
 // ---- color math (sRGB hex <-> OKLCH) ----
