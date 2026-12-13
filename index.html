@@ -94,6 +94,7 @@
   .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
   .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
   .mh{margin:16px 0 6px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .results h2.empty{margin:0 0 6px;font-size:20px}
   .ghlink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
   .ghlink:hover{color:var(--ink)}
   .soldas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
@@ -138,7 +139,7 @@
   <div class="badges"><span id="badges"></span> · <a class="ghlink" href="https://github.com/qualfx/distress-ink-pairings" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button><button data-v="inventory" aria-pressed="false">My inventory</button></div>
   <div class="settings" id="themeCtl"><span>Page theme:</span>
-    <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
+    <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="true">Off</button><button data-t="trio" aria-pressed="false">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
     <span id="themelabel"></span></div>
   <div class="settings" id="sceneCtl" hidden><label class="chk"><input type="checkbox" id="showObj" checked> Show sun/moon/ground</label></div>
 </header>
@@ -321,12 +322,8 @@ function fitContrast(L, C, h, against, min){
   for (let i = 0; i < 70 && contrast(hex, against) < min; i++){ L = Math.max(.05, L - 0.015); hex = lchToHex(L, C, h); }
   return hex;
 }
-let themeMode = "trio";
-// Until someone picks an ink, the page wears a fixed, hand-picked Trio so it always opens looking intentional.
-const DEFAULT_PALETTE = ["Tattered Rose", "Brushed Corduroy Oxide", "Broken China"];
-let userPicked = false;
+let themeMode = "off";   // the page theme is opt-in
 function themePalette(){
-  if (!userPicked && themeMode === "trio" && selected === DEFAULT_PALETTE[0]) return DEFAULT_PALETTE.slice();
   const base = LCH[selected], harm = HARMONIES[base.C < NEUTRAL_C ? "Light & dark" : (themeMode === "quartet" ? "Quartet" : "Trio")];
   const used = new Set([selected]), out = [selected];
   harm.slots.forEach(([label,rot,dL]) => { const p = pickPartners(base, selected, rot, dL, used)[0]; used.add(p); out.push(p); });
@@ -335,9 +332,9 @@ function themePalette(){
 function applyTheme(){
   const root = document.documentElement.style, bar = $("themebar");
   document.querySelectorAll("#themes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === themeMode));
-  if (themeMode === "off"){
+  if (themeMode === "off" || !selected){
     ["--bg","--ink","--muted","--line","--card","--accent","--accent-ink"].forEach(v => root.removeProperty(v));
-    bar.classList.add("off"); $("themelabel").textContent = ""; return;
+    bar.classList.add("off"); $("themelabel").textContent = themeMode === "off" ? "" : "Pick an ink to see its theme"; return;
   }
   const pal = themePalette(), base = LCH[selected];
   const hues = pal.map(n => LCH[n]);
@@ -642,7 +639,7 @@ function sceneFor(key, opt = 0){
   return slots.map((x,i) => ({...x, ink:inksFor[i]}));
 }
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "rainbow", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set(), ownedOnly = false;
+let selected = null, mode = "Opposite", sortBy = "rainbow", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set(), ownedOnly = false;
 
 const $ = id => document.getElementById(id);
 
@@ -838,6 +835,10 @@ function setView(v){
 }
 
 function renderResults(){
+  if (!selected){
+    $("results").innerHTML = `<h2 class="empty">Pick a color</h2><p class="desc">Choose any ink, oxide or seasonal color to see which others go with it.</p>`;
+    applyTheme(); return;
+  }
   const base = LCH[selected], neutral = base.C < NEUTRAL_C;
   const forced = neutral && mode !== "Light & dark";   // grays have no hue to rotate: show lighter/darker instead
   const h = HARMONIES[forced ? "Light & dark" : mode];
@@ -870,7 +871,7 @@ function renderResults(){
 document.addEventListener("click", e => {
   const n = e.target.closest("[data-n]")?.dataset.n, m = e.target.closest("[data-m]")?.dataset.m;
   if (n){
-    selected = n; userPicked = true; if (view !== "inks") setView("inks"); else { renderGrid(); renderResults(); }
+    selected = n; if (view !== "inks") setView("inks"); else { renderGrid(); renderResults(); }
     // On phones the results sit below the list, so bring them into view.
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"});
   }

@@ -14,7 +14,7 @@ It is a single self-contained page (`index.html`). There is no build step, no de
 - **184 colors** from the Distress family: 73 Inks, 72 Oxides, 36 Seasonals and 3 Metallics. Oxides that share a name with an ink are listed separately, because they look different.
 - Pick any color and get matches for six pairing styles: **Opposite**, **Neighbors**, **Trio**, **Softer opposite**, **Quartet** and **Light & dark**. Each style has a short plain-language explanation.
 - Matches are worked out on an artist's color wheel (red, yellow and blue as the primaries), then snapped to the closest real color you can buy.
-- **Page theme:** the page re-colors itself from the Trio or Quartet of the ink you picked. Turn it off any time.
+- **Page theme (off by default):** switch it to Trio or Quartet and the page re-colors itself from the ink you picked.
 - Seasonal and metallic swatches get a glitter overlay, since the real products are shimmery.
 
 ### Product badges, filter and sort
