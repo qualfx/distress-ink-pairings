@@ -44,13 +44,18 @@
   * { -webkit-tap-highlight-color:transparent; }
   .tabs button,.chips a{ min-height:36px; display:inline-flex; align-items:center; }
   .results{ scroll-margin-top:12px; }
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .badge{background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font:12px system-ui,sans-serif}
+  .badge b{font-weight:700}
+  .chips a b{color:var(--muted);font-weight:600;margin-left:4px}
   .note { margin-top:18px; color:var(--muted); font:12px/1.4 system-ui,sans-serif; }
 </style>
 </head>
 <body>
 <header>
   <h1>Distress Ink Pairings</h1>
-  <p>Pick a Tim Holtz Distress Ink to see which other inks go with it.</p>
+  <p>Pick a Tim Holtz Distress Ink to see which other inks go with it. Inks are grouped by color, light to dark.</p>
+  <div class="badges" id="badges"></div>
 </header>
 <main>
   <section>
@@ -81,7 +86,10 @@ const INKS = {
 "Prize Ribbon":"#3E4F9A","Pumice Stone":"#9A9690","Ripe Persimmon":"#E0612D","Rusty Hinge":"#A5502C",
 "Salty Ocean":"#8DB4B8","Salvaged Patina":"#6A9A8C","Scattered Straw":"#D9B864","Seedless Preserves":"#6E3A5B",
 "Shabby Shutters":"#7FA2A0","Speckled Egg":"#8FB7B0","Spiced Marmalade":"#E58B2B","Spun Sugar":"#EAB6C0",
-"Squeezed Lemonade":"#E8D25A","Stormy Sky":"#6B7C8F","Tarnished Brass":"#A8864A","Tattered Rose":"#C97A86",
+"Squeezed Lemonade":"#E8D25A","Stormy Sky":"#6B7C8F","Tattered Rose":"#C97A86",
+"Lumberjack Plaid":"#9C2F2A","Scorched Timber":"#4B3A32","Lost Shadow":"#6E6678","Picket Fence":"#F4F1EA",
+"Rustic Wilderness":"#6B6B3F","Forest Moss":"#5B7040","Shaded Lilac":"#A592B8","Crackling Campfire":"#B5622E",
+"Saltwater Taffy":"#E9B0C0","Peeled Paint":"#9DBDB6",
 "Tea Dye":"#D8B98A","Tumbled Glass":"#A6B8B4","Twisted Citron":"#B9C45A","Uncharted Mariner":"#4F6D8A",
 "Victorian Velvet":"#6E3D5E","Villainous Potion":"#5A3A6B","Vintage Photo":"#8A6A55","Walnut Stain":"#5A3E2B",
 "Weathered Wood":"#A59C8F","Wild Honey":"#E2A53C","Wilted Violet":"#9A82A6","Worn Lipstick":"#C1403E"
@@ -103,6 +111,7 @@ const toLch = hex => { const [L,a,b]=toOklab(hex); return {L, C:Math.hypot(a,b),
 const lchToLab = ({L,C,h}) => [L, C*Math.cos(h*Math.PI/180), C*Math.sin(h*Math.PI/180)];
 const dist = (p,q) => Math.hypot(p[0]-q[0], (p[1]-q[1]), (p[2]-q[2]));
 
+const LAST_CHECKED = "Dec 2026"; // updated by the monthly check
 const NAMES = Object.keys(INKS);
 const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(INKS[n])]));
 const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(INKS[n])]));
@@ -212,7 +221,8 @@ document.addEventListener("click", e => {
   if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
 });
 $("q").addEventListener("input", renderGrid);
-$("chips").innerHTML = FAMILIES.map(f=>`<a href="#${slug(f)}">${f}</a>`).join("");
+$("chips").innerHTML = FAMILIES.map(f=>`<a href="#${slug(f)}">${f} <b>${FAM[f].length}</b></a>`).join("");
+$("badges").innerHTML = `<span class="badge"><b>${NAMES.length}</b> inks</span><span class="badge"><b>${FAMILIES.length}</b> color groups</span><span class="badge">List checked ${LAST_CHECKED}</span>`;
 renderGrid(); renderResults();
 </script>
 </body>
