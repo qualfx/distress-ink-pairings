@@ -94,8 +94,7 @@
   .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
   .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
   .mh{margin:16px 0 6px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .ghbar{max-width:1000px;margin:0 auto;padding:4px 20px 0}
-  .ghlink{display:inline-block;font:12.5px system-ui,sans-serif;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  .ghlink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
   .ghlink:hover{color:var(--ink)}
   .soldas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
   .soldas i{font:normal 12.5px/1 system-ui,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
@@ -135,15 +134,14 @@
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
 <header>
   <h1>Distress Ink Pairings</h1>
-  <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are shown in rainbow order by default; use Sort to change that.</p>
-  <div class="badges" id="badges"></div>
+  <p>Pick a Distress ink, oxide or seasonal color to see what goes with it, and keep track of the ones you own.</p>
+  <div class="badges"><span id="badges"></span> · <a class="ghlink" href="https://github.com/qualfx/distress-ink-pairings" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button><button data-v="inventory" aria-pressed="false">My inventory</button></div>
   <div class="settings" id="themeCtl"><span>Page theme:</span>
     <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
     <span id="themelabel"></span></div>
   <div class="settings" id="sceneCtl" hidden><label class="chk"><input type="checkbox" id="showObj" checked> Show sun/moon/ground</label></div>
 </header>
-<div class="ghbar"><a class="ghlink" href="https://github.com/qualfx/distress-ink-pairings" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
 <main>
   <section id="inkPane">
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
