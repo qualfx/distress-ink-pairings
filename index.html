@@ -45,6 +45,26 @@
   .tabs button,.chips a{ min-height:36px; display:inline-flex; align-items:center; }
   .results{ scroll-margin-top:12px; }
   .badges{margin-top:6px;color:var(--muted);font:13px system-ui,sans-serif}
+  .sunh{margin:18px 0 4px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .scene{position:relative;height:150px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);margin-bottom:12px}
+  .scene .sky{position:absolute;inset:0}
+  .scene .sun{position:absolute;left:50%;bottom:14px;width:72px;height:72px;margin-left:-36px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+  .scene .land{position:absolute;left:0;right:0;bottom:0;height:38px}
+  .row.sunrows{flex-direction:column;flex-wrap:nowrap;gap:6px}
+  .sunrows .match{flex:none;width:100%;min-width:0;justify-content:flex-start;text-align:left}
+  .sunrows .match > span:last-child{text-align:left;line-height:1.3}
+  .sunrows .match .sw{width:30px;height:30px}
+  .sunrows .lbl{font-size:11px}
+  .sunrows .match.chosen{outline:2px solid var(--ink)}
+  .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  [hidden]{display:none!important}
+  .scenegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .scenebtn{border:2px solid transparent;background:var(--card);border-radius:10px;padding:6px;cursor:pointer;text-align:left;font:13px system-ui,sans-serif;color:var(--ink)}
+  .scenebtn:hover{border-color:var(--line)} .scenebtn[aria-pressed=true]{border-color:var(--ink)}
+  .scenebtn span{display:block;margin-top:6px}
+  .scene.thumb{height:84px;margin-bottom:0}
+  .scene.thumb .sun{width:30px;height:30px;margin-left:-15px;bottom:8px}
+  .scene.thumb .land{height:16px}
   .note { margin-top:18px; color:var(--muted); font:12px/1.4 system-ui,sans-serif; }
 </style>
 </head>
@@ -53,9 +73,10 @@
   <h1>Distress Ink Pairings</h1>
   <p>Pick a Tim Holtz Distress Ink to see which other inks go with it. Inks are grouped by color, light to dark.</p>
   <div class="badges" id="badges"></div>
+  <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button></div>
 </header>
 <main>
-  <section>
+  <section id="inkPane">
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
     <div class="tabs" role="group" aria-label="Sort inks" id="sorts">
       <button data-s="family" aria-pressed="true">By color group</button>
@@ -64,6 +85,7 @@
     </div>
     <div id="grid"></div>
   </section>
+  <section id="scenesPane" hidden><div class="scenegrid" id="sceneGrid"></div></section>
   <section class="results panel" id="results" aria-live="polite"></section>
 </main>
 
@@ -81,14 +103,14 @@ const INKS = {
 "Old Paper":"#E0CDA6","Peacock Feathers":"#1F7A86","Picked Raspberry":"#B13A5E","Pine Needles":"#3D5A3E",
 "Prize Ribbon":"#3E4F9A","Pumice Stone":"#9A9690","Ripe Persimmon":"#E0612D","Rusty Hinge":"#A5502C",
 "Salty Ocean":"#8DB4B8","Salvaged Patina":"#6A9A8C","Scattered Straw":"#D9B864","Seedless Preserves":"#6E3A5B",
-"Shabby Shutters":"#7FA2A0","Speckled Egg":"#8FB7B0","Spiced Marmalade":"#E58B2B","Spun Sugar":"#EAB6C0",
+"Shabby Shutters":"#8DAA7E","Speckled Egg":"#8FB7B0","Spiced Marmalade":"#E58B2B","Spun Sugar":"#EAB6C0",
 "Squeezed Lemonade":"#E8D25A","Stormy Sky":"#6B7C8F","Tattered Rose":"#C97A86",
 "Lumberjack Plaid":"#9C2F2A","Scorched Timber":"#4B3A32","Lost Shadow":"#6E6678","Picket Fence":"#F4F1EA",
 "Rustic Wilderness":"#6B6B3F","Forest Moss":"#5B7040","Shaded Lilac":"#A592B8","Crackling Campfire":"#B5622E",
-"Saltwater Taffy":"#E9B0C0","Peeled Paint":"#9DBDB6",
+"Saltwater Taffy":"#E9B0C0","Peeled Paint":"#93B55E",
 "Tea Dye":"#D8B98A","Tumbled Glass":"#A6B8B4","Twisted Citron":"#B9C45A","Uncharted Mariner":"#4F6D8A",
-"Victorian Velvet":"#6E3D5E","Villainous Potion":"#5A3A6B","Vintage Photo":"#8A6A55","Walnut Stain":"#5A3E2B",
-"Weathered Wood":"#A59C8F","Wild Honey":"#E2A53C","Wilted Violet":"#9A82A6","Worn Lipstick":"#C1403E"
+"Victorian Velvet":"#9C5672","Villainous Potion":"#5A3A6B","Vintage Photo":"#8A6A55","Walnut Stain":"#5A3E2B",
+"Weathered Wood":"#9AA6B0","Wild Honey":"#E2A53C","Wilted Violet":"#9A82A6","Worn Lipstick":"#C1403E"
 };
 
 // ---- color math (sRGB hex <-> OKLCH) ----
@@ -111,12 +133,47 @@ const LAST_CHECKED = "Dec 2026"; // updated by the monthly check
 const NAMES = Object.keys(INKS);
 const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(INKS[n])]));
 const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(INKS[n])]));
-const NEUTRAL_C = 0.04; // below this, hue is meaningless
+const NEUTRAL_C = 0.03; // below this, hue is meaningless
 
 // Nearest real inks to a target Lab point, skipping any in `skip`.
 function nearest(target, skip, n){
   return NAMES.filter(x => !skip.has(x))
     .sort((a,b) => dist(LAB[a],target)-dist(LAB[b],target)).slice(0,n);
+}
+
+// Artist (red-yellow-blue) wheel <-> OKLCH hue. OKLCH hue is not the wheel crafters learn,
+// so rotate in artist degrees: red<->green, orange<->blue, yellow<->purple.
+const ART_A = [0,60,120,180,240,300,360], ART_H = [25,55,95,140,255,310,385];
+function interp(x, xs, ys){
+  for (let i=0;i<xs.length-1;i++) if (x>=xs[i] && x<=xs[i+1]) return ys[i]+(ys[i+1]-ys[i])*(x-xs[i])/(xs[i+1]-xs[i]);
+  return ys[ys.length-1];
+}
+const toArtist = h => interp(h<25 ? h+360 : h, ART_H, ART_A);
+const fromArtist = a => interp(((a%360)+360)%360, ART_A, ART_H) % 360;
+const aDiff = (a,b) => Math.abs(((a-b+540)%360)-180);
+
+// Pick partner inks for one slot: a hue window on the artist wheel, then a weighted distance.
+function pickPartners(base, name, rot, dL, used, n = 2){
+  const tonal = dL !== undefined, neutralBase = base.C < NEUTRAL_C;
+  const aBase = toArtist(base.h);
+  let tL, tC, tH, aT;
+  if (tonal){ tL = Math.min(.97, Math.max(.1, base.L+dL)); tC = base.C*(dL>0 ? 0.8 : 0.9); tH = base.h; aT = aBase; }
+  else      { aT = (aBase+rot+360)%360; tL = base.L; tC = base.C; tH = fromArtist(aT); }
+  const pool = NAMES.filter(x => x!==name && !used.has(x))
+    .filter(x => tonal && neutralBase ? LCH[x].C < 0.05 : LCH[x].C >= NEUTRAL_C);
+  const sep = tonal ? 0 : 15;                       // never return a near-twin of the selected ink
+  const windows = tonal ? (neutralBase ? [360] : [25]) : [30,45,70,180];
+  let cand = [];
+  for (const w of windows){
+    cand = pool.filter(x => aDiff(toArtist(LCH[x].h), aT) <= w && aDiff(toArtist(LCH[x].h), aBase) >= sep);
+    if (cand.length >= n) break;
+  }
+  if (cand.length < n) cand = pool;
+  const score = x => {
+    const c = LCH[x], dh = (c.h - tH)*Math.PI/180, dH = 2*Math.sqrt(c.C*tC)*Math.sin(dh/2);
+    return Math.hypot(.6*(c.L-tL), .8*(c.C-tC), 1.8*dH);
+  };
+  return cand.sort((a,b) => score(a)-score(b)).slice(0,n);
 }
 
 const HARMONIES = {
@@ -128,7 +185,240 @@ const HARMONIES = {
   "Light & dark":  { term:"tonal", desc:"The same color, lighter and darker. Good for shading, layering and backgrounds.", slots:[["Lighter",null,+0.15],["Darker",null,-0.15]] },
 };
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "family";
+// ---- Card scenes: preset recipes (OKLCH targets) snapped to real inks ----
+const SCENES = {
+  "Summer sunrise": { blurb:"Soft sky blue warming to pink, apricot and a bright sun over green land.",
+    sky:[[.72,.08,235],[.76,.08,330],[.79,.11,10],[.85,.12,55]], disc:[.93,.12,95], discLabel:"Sun", land:[.50,.10,140] },
+  "Summer sunset":  { blurb:"Deep blue and purple fading to hot pink, orange and gold, with a dark horizon.",
+    sky:[[.40,.10,265],[.50,.13,320],[.68,.16,15],[.75,.16,55],[.86,.15,90]], disc:[.92,.12,95], discLabel:"Sun", land:[.28,.04,50] },
+  "Winter sunrise": { blurb:"Cool, muted blues and lilacs melting into pale blush and peach over snow.",
+    sky:[[.70,.04,245],[.72,.05,285],[.80,.06,5],[.88,.05,60]], disc:[.93,.06,90], discLabel:"Sun", land:[.86,.01,250] },
+  "Winter sunset":  { blurb:"Slate and dusty purple glowing into muted rose and amber over dark ground.",
+    sky:[[.38,.05,255],[.52,.07,300],[.66,.08,5],[.78,.08,65]], disc:[.88,.08,80], discLabel:"Sun", land:[.30,.03,255] },
+  "Night sky":      { blurb:"Near-black to deep blue with a glowing moon.",
+    sky:[[.25,.07,270],[.35,.09,265],[.45,.09,250],[.55,.07,225]], disc:[.93,.03,95], discLabel:"Moon", land:[.20,.01,270] },
+  "Ocean":          { blurb:"Pale sky down through bright blue and teal into deep water.",
+    sky:[[.88,.03,230],[.72,.08,235],[.58,.09,205],[.40,.09,245]] },
+  "Forest":         { blurb:"Misty pale green deepening to rich evergreen, with earthy ground.",
+    sky:[[.88,.04,120],[.72,.08,130],[.55,.11,140],[.35,.08,150]], land:[.30,.05,55] },
+  "Galaxy":         { blurb:"Inky violet-black deepening through purple and magenta nebula glow into a wash of blue.",
+    sky:[[.22,.06,285],[.35,.13,295],[.50,.16,335],[.42,.11,255]] },
+};
+// Hand-picked ink recipes: 3 options per scene, listed in slot order.
+const OPTION_SETS = {
+ "Summer sunrise": [
+  [
+   "Salty Ocean",
+   "Milled Lavender",
+   "Abandoned Coral",
+   "Dried Marigold",
+   "Squeezed Lemonade",
+   "Mowed Lawn"
+  ],
+  [
+   "Broken China",
+   "Shaded Lilac",
+   "Spun Sugar",
+   "Wild Honey",
+   "Squeezed Lemonade",
+   "Mowed Lawn"
+  ],
+  [
+   "Faded Jeans",
+   "Wilted Violet",
+   "Kitsch Flamingo",
+   "Dried Marigold",
+   "Squeezed Lemonade",
+   "Lucky Clover"
+  ]
+ ],
+ "Summer sunset": [
+  [
+   "Prize Ribbon",
+   "Victorian Velvet",
+   "Kitsch Flamingo",
+   "Spiced Marmalade",
+   "Mustard Seed",
+   "Squeezed Lemonade",
+   "Black Soot"
+  ],
+  [
+   "Chipped Sapphire",
+   "Villainous Potion",
+   "Picked Raspberry",
+   "Carved Pumpkin",
+   "Wild Honey",
+   "Squeezed Lemonade",
+   "Ground Espresso"
+  ],
+  [
+   "Blueprint Sketch",
+   "Seedless Preserves",
+   "Worn Lipstick",
+   "Ripe Persimmon",
+   "Dried Marigold",
+   "Picket Fence",
+   "Scorched Timber"
+  ]
+ ],
+ "Winter sunrise": [
+  [
+   "Salty Ocean",
+   "Shaded Lilac",
+   "Spun Sugar",
+   "Old Paper",
+   "Picket Fence",
+   "Tumbled Glass"
+  ],
+  [
+   "Faded Jeans",
+   "Milled Lavender",
+   "Saltwater Taffy",
+   "Antique Linen",
+   "Picket Fence",
+   "Tumbled Glass"
+  ],
+  [
+   "Stormy Sky",
+   "Wilted Violet",
+   "Tattered Rose",
+   "Old Paper",
+   "Picket Fence",
+   "Tumbled Glass"
+  ]
+ ],
+ "Winter sunset": [
+  [
+   "Uncharted Mariner",
+   "Lost Shadow",
+   "Tattered Rose",
+   "Tea Dye",
+   "Antique Linen",
+   "Black Soot"
+  ],
+  [
+   "Stormy Sky",
+   "Dusty Concord",
+   "Tattered Rose",
+   "Brushed Corduroy",
+   "Antique Linen",
+   "Scorched Timber"
+  ],
+  [
+   "Villainous Potion",
+   "Wilted Violet",
+   "Abandoned Coral",
+   "Scattered Straw",
+   "Antique Linen",
+   "Ground Espresso"
+  ]
+ ],
+ "Night sky": [
+  [
+   "Black Soot",
+   "Villainous Potion",
+   "Prize Ribbon",
+   "Peacock Feathers",
+   "Picket Fence",
+   "Scorched Timber"
+  ],
+  [
+   "Villainous Potion",
+   "Prize Ribbon",
+   "Blueprint Sketch",
+   "Mermaid Lagoon",
+   "Antique Linen",
+   "Black Soot"
+  ],
+  [
+   "Black Soot",
+   "Lost Shadow",
+   "Uncharted Mariner",
+   "Broken China",
+   "Antique Linen",
+   "Pine Needles"
+  ]
+ ],
+ "Ocean": [
+  [
+   "Picket Fence",
+   "Salty Ocean",
+   "Mermaid Lagoon",
+   "Chipped Sapphire"
+  ],
+  [
+   "Tumbled Glass",
+   "Broken China",
+   "Peacock Feathers",
+   "Uncharted Mariner"
+  ],
+  [
+   "Picket Fence",
+   "Speckled Egg",
+   "Salvaged Patina",
+   "Blueprint Sketch"
+  ]
+ ],
+ "Forest": [
+  [
+   "Antique Linen",
+   "Bundled Sage",
+   "Forest Moss",
+   "Pine Needles",
+   "Ground Espresso"
+  ],
+  [
+   "Old Paper",
+   "Cracked Pistachio",
+   "Lucky Clover",
+   "Evergreen Bough",
+   "Walnut Stain"
+  ],
+  [
+   "Tumbled Glass",
+   "Bundled Sage",
+   "Evergreen Bough",
+   "Pine Needles",
+   "Scorched Timber"
+  ]
+ ],
+ "Galaxy": [
+  [
+   "Black Soot",
+   "Villainous Potion",
+   "Picked Raspberry",
+   "Prize Ribbon"
+  ],
+  [
+   "Villainous Potion",
+   "Victorian Velvet",
+   "Picked Raspberry",
+   "Blueprint Sketch"
+  ],
+  [
+   "Black Soot",
+   "Dusty Concord",
+   "Kitsch Flamingo",
+   "Chipped Sapphire"
+  ]
+ ]
+};
+const SKY_LABELS = {
+  3:["Top","Middle","Bottom"], 4:["Top","Upper","Lower","Bottom"], 5:["Top","Upper","Middle","Lower","Bottom"],
+};
+const toT = a => ({L:a[0], C:a[1], h:a[2]});
+const OPTIONS = 3;
+function sceneFor(key, opt = 0){
+  const p = SCENES[key], labels = SKY_LABELS[p.sky.length];
+  const slots = p.sky.map((_,i) => ({label:labels[i], part:"sky"}));
+  if (p.disc) slots.push({label:p.discLabel, part:"disc"});
+  if (p.land) slots.push({label:"Ground", part:"land"});
+  const inksFor = OPTION_SETS[key][opt];
+  return slots.map((x,i) => ({...x, ink:inksFor[i]}));
+}
+
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks";
+
 const $ = id => document.getElementById(id);
 
 function swatchBtn(name){
@@ -139,13 +429,13 @@ const FAMILIES = ["Reds & pinks","Oranges & yellows","Greens","Blues & teals","P
 function family(n){
   const {L,C,h} = LCH[n];
   if (C < 0.02) return "Browns & neutrals";
-  if (h>=40 && h<110 && (C<0.09 || L<0.5)) return "Browns & neutrals";
+  if (h>=40 && h<100 && (C<0.09 || L<0.5)) return "Browns & neutrals";
   if (h>=15 && h<40 && L<0.45) return "Browns & neutrals";
   if (h>=320 && L<0.45) return "Purples";
   if (h>=340 || h<40) return "Reds & pinks";
-  if (h<110) return "Oranges & yellows";
+  if (h<100) return "Oranges & yellows";
   if (h<170) return "Greens";
-  if (h<270) return "Blues & teals";
+  if (h<285) return "Blues & teals";
   return "Purples";
 }
 const FAM = Object.fromEntries(FAMILIES.map(f=>[f,NAMES.filter(n=>family(n)===f).sort((a,b)=>LCH[b].L-LCH[a].L)]));
@@ -173,14 +463,48 @@ function renderGrid(){
   $("grid").innerHTML = html || `<p class="desc">No inks match.</p>`;
 }
 
+function sceneArt(parts, cls){
+  const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
+  return `<div class="scene ${cls||""}" aria-hidden="true">
+    <div class="sky" style="background:linear-gradient(to bottom,${sky.map(x=>INKS[x.ink]).join(",")})"></div>
+    ${disc ? `<div class="sun" style="background:${INKS[disc.ink]}"></div>` : ""}
+    ${land ? `<div class="land" style="background:${INKS[land.ink]}"></div>` : ""}
+  </div>`;
+}
+function renderScenes(){
+  $("sceneGrid").innerHTML = Object.keys(SCENES).map(k =>
+    `<button class="scenebtn" data-p="${k}" aria-pressed="${k===scene}">${sceneArt(sceneFor(k),"thumb")}<span>${k}</span></button>`).join("");
+  const parts = sceneFor(scene, option), p = SCENES[scene];
+  const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
+  const rows = parts.map((x,i) =>
+    `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span><small class="lbl">${i+1}. ${x.label}</small><br>${x.ink}</span></button>`).join("");
+  const opts = Array.from({length:OPTIONS}, (_,o) => `<button data-o="${o}" aria-pressed="${o===option}">Option ${o+1}</button>`).join("");
+  $("results").innerHTML = `
+    <div class="sel"><div><h2>${scene}</h2><small>${parts.length} inks</small></div></div>
+    <p class="desc">${p.blurb}</p>
+    <div class="tabs" role="group" aria-label="Ink option">${opts}</div>
+    ${sceneArt(parts)}
+    <h3 class="sunh">Inks to combine</h3>
+    <div class="row sunrows">${rows}</div>
+    <p class="desc" style="margin-top:12px"><b>How to:</b> blend the ${sky.length} sky inks (steps 1&ndash;${sky.length}) from the top down, working each into the next where they meet${disc ? `; add the ${disc.label.toLowerCase()} as a circle` : ""}${land ? `${disc ? " and" : ";"} add the ground as a strip along the bottom` : ""}. Options 2 and 3 are different sets of inks that give the same effect. Tap any ink to see what pairs with it.</p>
+    <button id="backScenes" class="backbtn">↑ Pick another scene</button>
+    <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock.</p>`;
+}
+function setView(v){
+  view = v;
+  $("inkPane").hidden = v !== "inks";
+  $("scenesPane").hidden = v !== "scenes";
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  if (v === "inks"){ renderGrid(); renderResults(); } else renderScenes();
+}
+
 function renderResults(){
-  const base = LCH[selected], neutral = base.C < NEUTRAL_C, h = HARMONIES[mode];
+  const base = LCH[selected], neutral = base.C < NEUTRAL_C;
+  const forced = neutral && mode !== "Light & dark";   // grays have no hue to rotate: show lighter/darker instead
+  const h = HARMONIES[forced ? "Light & dark" : mode];
   const used = new Set([selected]);
   const slots = h.slots.map(([label,rot,dL]) => {
-    let t;
-    if (dL !== undefined) t = lchToLab({L:Math.min(.97,Math.max(.1,base.L+dL)), C:base.C, h:base.h});
-    else t = lchToLab({L:base.L, C:neutral?0.1:base.C, h:base.h+rot});
-    const picks = nearest(t, used, 2);
+    const picks = pickPartners(base, selected, rot, dL, used);
     picks.forEach(p => used.add(p));
     return {label, picks};
   });
@@ -193,7 +517,7 @@ function renderResults(){
     <div class="tabs" role="group" aria-label="Pairing style">
       ${Object.keys(HARMONIES).map(k=>`<button data-m="${k}" aria-pressed="${k===mode}">${k}</button>`).join("")}
     </div>
-    <p class="desc">${h.desc} <em>(Designers call this &ldquo;${h.term}&rdquo;.)</em>${neutral && h.slots[0][2]===undefined ? " This ink is close to gray, so it has no clear color direction. Try Light &amp; dark." : ""}</p>
+    <p class="desc">${h.desc} <em>(Designers call this &ldquo;${h.term}&rdquo;.)</em>${forced ? " This ink is close to gray, so it has no clear color direction. Showing lighter and darker partners instead." : ""}</p>
     ${slots.map(s=>`<div class="slot"><h3>${s.label}</h3><div class="row">
       ${s.picks.map(p=>`<button class="match" data-n="${p}"><span class="sw" style="background:${INKS[p]}"></span>${p}</button>`).join("")}
     </div></div>`).join("")}
@@ -206,12 +530,20 @@ function renderResults(){
 document.addEventListener("click", e => {
   const n = e.target.closest("[data-n]")?.dataset.n, m = e.target.closest("[data-m]")?.dataset.m;
   if (n){
-    selected = n; renderGrid(); renderResults();
+    selected = n; if (view !== "inks") setView("inks"); else { renderGrid(); renderResults(); }
     // On phones the results sit below the list, so bring them into view.
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"});
   }
   if (e.target.closest("#back")) $("q").scrollIntoView({behavior:"smooth", block:"start"});
+  if (e.target.closest("#backScenes")) $("views").scrollIntoView({behavior:"smooth", block:"start"});
   if (m){ mode = m; renderResults(); }
+  const p = e.target.closest("[data-p]")?.dataset.p;
+  const o = e.target.closest("[data-o]")?.dataset.o;
+  if (o !== undefined){ option = +o; renderScenes(); }
+  if (p){ scene = p; option = 0; renderScenes();
+    if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
+  const v = e.target.closest("[data-v]")?.dataset.v;
+  if (v && v !== view) setView(v);
   const s = e.target.closest("[data-s]")?.dataset.s;
   if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
 });
