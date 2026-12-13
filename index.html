@@ -286,7 +286,11 @@ for (const l of LINES){
 }
 const LINE_IDS = [...new Set(LINES.map(l => l.id))];
 const LINE_COUNT = Object.fromEntries(LINE_IDS.map(id => [id, Object.keys(COLORS).filter(k => LINE_OF[k].includes(id)).length]));
-const inFilter = n => lineFilter.size === 0 || LINE_OF[n].some(id => lineFilter.has(id));
+// A color passes if it is sold in a selected line (any line when none selected) and, with "only owned", you own one of those products.
+const inFilter = n => {
+  const ids = lineFilter.size ? LINE_OF[n].filter(id => lineFilter.has(id)) : LINE_OF[n];
+  return ownedOnly ? ids.some(id => hasInv(n, id)) : (lineFilter.size === 0 || ids.length > 0);
+};
 const TYPE_LABEL = { ink:"Distress Ink", oxide:"Distress Oxide", seasonal:"Seasonal (shimmery mica)", metallic:"Metallic" };
 
 const LAST_CHECKED = "Dec 2026"; // updated by the monthly check
@@ -632,7 +636,7 @@ function sceneFor(key, opt = 0){
   return slots.map((x,i) => ({...x, ink:inksFor[i]}));
 }
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "rainbow", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set();
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "rainbow", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set(), ownedOnly = false;
 
 const $ = id => document.getElementById(id);
 
@@ -647,6 +651,8 @@ function loadInv(){
 }
 let owned = loadInv(), invShow = "all";
 const hasInv = (k, id) => !!owned[k] && owned[k].includes(id);
+// "own" when the product is ticked in My inventory
+const invState = (k, id) => hasInv(k, id) ? "own" : "";
 function saveInv(){ try { localStorage.setItem(INV_KEY, JSON.stringify(owned)); } catch (e) { invMsg("Couldn't save in this browser. Use Export to keep a copy.", true); } }
 // Backup tracking: when we last exported, and how many edits happened since.
 const META_KEY = "distress-ink-inventory-meta-v1", DAY = 864e5, NAG_AFTER = 7 * DAY, NAG_EDITS = 25;
@@ -712,7 +718,7 @@ const sh = n => TYPE[n] === "seasonal" || TYPE[n] === "metallic" ? " sh" : "";
 const swHtml = n => `<span class="sw${sh(n)}" style="background-color:${COLORS[n]}"></span>`;
 function pills(n){
   const ty = TYPE[n] === "seasonal" ? "<i>Seasonal</i>" : TYPE[n] === "metallic" ? "<i>Metallic</i>" : "";
-  return `<span class="bds">${ty}${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}${hasInv(n, id) ? " own" : ""}">${hasInv(n, id) ? "✓ " : ""}${LINE_SHORT[id]}</i>`).join("")}</span>`;
+  return `<span class="bds">${ty}${LINE_OF[n].map(id => { const st = invState(n, id); return `<i class="${lineFilter.has(id) ? "on" : ""} ${st}">${st === "own" ? "✓ " : ""}${LINE_SHORT[id]}</i>`; }).join("")}</span>`;
 }
 function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
@@ -727,14 +733,20 @@ const FILTER_GROUPS = [
 ];
 function renderChips(){
   const chip = id => `<button data-l="${id}" aria-pressed="${lineFilter.has(id)}">${LINE_LABEL[id]} <small>${LINE_COUNT[id]}</small></button>`;
-  $("filtPanel").innerHTML = FILTER_GROUPS.map(([g, ids]) =>
+  const ownN = Object.keys(owned).length;
+  const mine = `<div class="fgrp"><h4>My inventory</h4><div class="tabs"><button data-l="__owned" aria-pressed="${ownedOnly}">Only products I own <small>${ownN}</small></button></div></div>`;
+  $("filtPanel").innerHTML = mine + FILTER_GROUPS.map(([g, ids]) =>
     `<div class="fgrp"><h4>${g}</h4><div class="tabs">${ids.map(chip).join("")}</div></div>`).join("");
-  const n = lineFilter.size;
+  const n = lineFilter.size + (ownedOnly ? 1 : 0);
   $("filtBtn").innerHTML = "Filter" + (n ? ` <b class="n">${n}</b>` : "");
   $("filtBtn").classList.toggle("on", n > 0);
   const note = $("filtNote");
   note.hidden = n === 0;
-  if (n) note.innerHTML = `Showing ${NAMES.filter(inFilter).length} colors sold as ${[...lineFilter].map(id => LINE_LABEL[id]).join(" or ")}. <button data-l="__clear">Clear filter</button>`;
+  if (n){
+    const count = NAMES.filter(inFilter).length, lines = [...lineFilter].map(id => LINE_LABEL[id]).join(" or ");
+    const what = ownedOnly ? `${count} color${count === 1 ? "" : "s"} with a product you own${lineFilter.size ? ` (${lines})` : ""}` : `${count} colors sold as ${lines}`;
+    note.innerHTML = `Showing ${what}.${ownedOnly && !Object.keys(owned).length ? " Nothing is ticked yet, so tick products in My inventory." : ""} <button data-l="__clear">Clear filter</button>`;
+  }
 }
 const FAMILIES = ["Reds & pinks","Oranges & yellows","Greens","Blues & teals","Purples","Browns & neutrals"];
 function family(n){
@@ -815,7 +827,7 @@ function setView(v){
   $("themeCtl").hidden = v !== "inks";
   $("sceneCtl").hidden = v !== "scenes";
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-  if (v === "inks"){ renderGrid(); renderResults(); } else if (v === "inventory") renderInventory(); else renderScenes();
+  if (v === "inks"){ renderChips(); renderGrid(); renderResults(); } else if (v === "inventory") renderInventory(); else renderScenes();
 }
 
 function renderResults(){
@@ -842,7 +854,7 @@ function renderResults(){
     <h3 style="margin:0;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Palette</h3>
     <div class="strip">${strip.map(n=>`<span style="background:${COLORS[n]}" title="${n}"></span>`).join("")}</div>
     <h3 class="mh">Sold as${Object.keys(owned).length ? "<small>green = you own it</small>" : ""}</h3>
-    <div class="soldas">${LINE_OF[selected].map(id=>`<i class="${hasInv(selected, id) ? "own" : ""}">${LINE_LABEL[id]}</i>`).join("")}</div>
+    <div class="soldas">${LINE_OF[selected].map(id=>`<i class="${invState(selected, id)}">${LINE_LABEL[id]}</i>`).join("")}</div>
     <button id="back" class="backbtn">↑ Pick another ink</button>
     <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock. Click any match to jump to it.${strip.some(n=>TYPE[n]==="seasonal"||TYPE[n]==="metallic") ? " Seasonal and metallic colors are shimmery, so a flat swatch only shows their base color." : ""}${strip.some(n=>TYPE[n]==="oxide") ? " Oxides share names with Distress Inks but are different, chalkier colors that react with water." : ""}</p>`;
   applyTheme();
@@ -868,7 +880,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#filtBtn")){ const open = $("filtPanel").hidden; setPanel("filt", open); setPanel("sort", false); }
   if (e.target.closest("#sortBtn")){ const open = $("sortPanel").hidden; setPanel("sort", open); setPanel("filt", false); }
   const ln = e.target.closest("[data-l]")?.dataset.l;
-  if (ln){ if (ln === "__clear") lineFilter.clear(); else if (lineFilter.has(ln)) lineFilter.delete(ln); else lineFilter.add(ln); renderChips(); renderGrid(); renderResults(); }
+  if (ln){ if (ln === "__clear"){ lineFilter.clear(); ownedOnly = false; } else if (ln === "__owned") ownedOnly = !ownedOnly; else if (lineFilter.has(ln)) lineFilter.delete(ln); else lineFilter.add(ln); renderChips(); renderGrid(); renderResults(); }
   const t = e.target.closest("[data-t]")?.dataset.t;
   if (t){ themeMode = t; applyTheme(); }
   const v = e.target.closest("[data-v]")?.dataset.v;
