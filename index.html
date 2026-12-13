@@ -55,7 +55,6 @@
   .sunrows .match > span:last-child{text-align:left;line-height:1.3}
   .sunrows .match .sw{width:30px;height:30px}
   .sunrows .match{align-items:center;gap:10px}
-  .sunrows .num{flex:none;width:1.6em;text-align:right;font:600 15px system-ui,sans-serif;color:var(--muted)}
   .sunrows .nm{font-size:15px}
   .sunrows .nm .lbl{margin-left:8px}
   .sunrows .lbl{font-size:11px}
@@ -546,17 +545,21 @@ function renderScenes(){
     `<button class="scenebtn" data-p="${k}" aria-pressed="${k===scene}">${sceneArt(sceneFor(k),"thumb")}<span>${k}</span></button>`).join("");
   const parts = sceneFor(scene, option), p = SCENES[scene];
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
-  const rows = parts.map((x,i) =>
-    `<button class="match" data-n="${x.ink}"><span class="num">${i+1}</span><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`).join("");
+  const rowHtml = x =>
+    `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
+  const rows = sky.map(rowHtml).join("");
+  const objects = parts.filter(x => x.part !== "sky");
+  const objectsHtml = objects.length ? `<h3 class="sunh">Objects</h3><div class="row sunrows">${objects.map(rowHtml).join("")}</div>` : "";
   const opts = Array.from({length:OPTIONS}, (_,o) => `<button data-o="${o}" aria-pressed="${o===option}">Option ${o+1}</button>`).join("");
   $("results").innerHTML = `
     <div class="sel"><div><h2>${scene}</h2><small>${parts.length} inks</small></div></div>
     <p class="desc">${p.blurb}</p>
     <div class="tabs" role="group" aria-label="Ink option">${opts}</div>
     ${sceneArt(parts)}
-    <h3 class="sunh">Inks to combine</h3>
+    <h3 class="sunh">Top to bottom</h3>
     <div class="row sunrows">${rows}</div>
-    <p class="desc" style="margin-top:12px"><b>How to:</b> blend the ${sky.length} sky inks (steps 1&ndash;${sky.length}) from the top down, working each into the next where they meet${disc ? `; add the ${disc.label.toLowerCase()} as a circle` : ""}${land ? `${disc ? " and" : ";"} add the ground as a strip along the bottom` : ""}. Options 2 and 3 are different sets of inks that give the same effect. Tap any ink to see what pairs with it.</p>
+    ${objectsHtml}
+    <p class="desc" style="margin-top:12px"><b>How to:</b> blend the first ${sky.length} inks from the top down, working each into the next where they meet${disc ? `; add the ${disc.label.toLowerCase()} as a circle` : ""}${land ? `${disc ? " and" : ";"} add the ground as a strip along the bottom` : ""}. Options 2 and 3 are different sets of inks that give the same effect. Tap any ink to see what pairs with it.</p>
     <button id="backScenes" class="backbtn">↑ Pick another scene</button>
     <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock.</p>`;
 }
