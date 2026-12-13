@@ -71,6 +71,18 @@
   .themebar{display:flex;height:10px;transition:opacity .3s}
   .themebar span{flex:1;transition:background-color .4s}
   .themebar.off{opacity:0}
+  .filt{margin:8px 0 2px;font:13px system-ui,sans-serif;color:var(--muted)}
+  .filt summary{cursor:pointer;padding:4px 0}
+  .filt .tabs{margin:6px 0}
+  .filt .tabs button small{opacity:.65;margin-left:2px}
+  .grid .ink{display:flex;flex-direction:column;justify-content:flex-start}
+  .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+  .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
+  .bds i.on{background:var(--accent);color:var(--accent-ink)}
+  .bds i.ty{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+  .comes{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:2px 0 10px;font:12px system-ui,sans-serif;color:var(--muted)}
+  .comes i{font-style:normal;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.06)}
+  .sw.sh{background-image:radial-gradient(circle at 18% 28%,rgba(255,255,255,.9) 0 1.2px,transparent 1.7px),radial-gradient(circle at 68% 18%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 42% 62%,rgba(255,255,255,.9) 0 1.3px,transparent 1.8px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.85) 0 1px,transparent 1.5px),radial-gradient(circle at 12% 82%,rgba(255,255,255,.8) 0 1.1px,transparent 1.6px),radial-gradient(circle at 90% 40%,rgba(255,255,255,.8) 0 .9px,transparent 1.4px)}
   .settings{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:4px 0 0;font:13px system-ui,sans-serif;color:var(--muted)}
   .settings .tabs{margin:4px 0}
   .chk{display:inline-flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;color:var(--ink);cursor:pointer}
@@ -85,7 +97,7 @@
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
 <header>
   <h1>Distress Ink Pairings</h1>
-  <p>Pick a Tim Holtz Distress Ink to see which other inks go with it. Inks are grouped by color, light to dark.</p>
+  <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are grouped by hue, light to dark.</p>
   <div class="badges" id="badges"></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button></div>
   <div class="settings" id="themeCtl"><span>Page theme:</span>
@@ -96,6 +108,7 @@
 <main>
   <section id="inkPane">
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
+    <details class="filt" id="filt"><summary id="filtSum">Filter by product line</summary><div class="tabs" id="lineChips" role="group" aria-label="Filter by product line"></div></details>
     <div class="tabs" role="group" aria-label="Sort inks" id="sorts">
       <button data-s="family" aria-pressed="true">By color group</button>
       <button data-s="rainbow" aria-pressed="false">Rainbow</button>
@@ -147,10 +160,83 @@ const toLch = hex => { const [L,a,b]=toOklab(hex); return {L, C:Math.hypot(a,b),
 const lchToLab = ({L,C,h}) => [L, C*Math.cos(h*Math.PI/180), C*Math.sin(h*Math.PI/180)];
 const dist = (p,q) => Math.hypot(p[0]-q[0], (p[1]-q[1]), (p[2]-q[2]));
 
+// Oxides and seasonals: swatch colors sampled from the product photos on timholtz.com (approximate).
+const OXIDES = {
+"Abandoned Coral":"#F38D87","Aged Mahogany":"#9F5D60","Antique Linen":"#E7D7BB","Barn Door":"#EE5F5F",
+"Black Soot":"#635F5B","Blueprint Sketch":"#6671B4","Broken China":"#7DC4D5","Brushed Corduroy":"#B4935D",
+"Bundled Sage":"#B5C1A7","Candied Apple":"#EF6960","Carved Pumpkin":"#F8A764","Chipped Sapphire":"#536892",
+"Cracked Pistachio":"#8DCEBB","Crackling Campfire":"#E77A5F","Crushed Olive":"#C6BB52","Dried Marigold":"#F8B590",
+"Dusty Concord":"#9F90AB","Evergreen Bough":"#8BC8C5","Faded Jeans":"#6888AD","Festive Berries":"#F07A85",
+"Fired Brick":"#DA7467","Forest Moss":"#817959","Fossilized Amber":"#E9BF47","Frayed Burlap":"#BFB7A6",
+"Gathered Twigs":"#A3866E","Ground Espresso":"#67472F","Hickory Smoke":"#939391","Iced Spruce":"#A5B2AF",
+"Kitsch Flamingo":"#F5B7D3","Lost Shadow":"#D7D7D7","Lucky Clover":"#29B397","Lumberjack Plaid":"#D56464",
+"Mermaid Lagoon":"#1AACCD","Milled Lavender":"#DDCED4","Mowed Lawn":"#7CA761","Mustard Seed":"#F9D955",
+"Old Paper":"#D5D4BF","Peacock Feathers":"#24B8C0","Peeled Paint":"#AAA979","Picked Raspberry":"#F087B0",
+"Pine Needles":"#36817A","Prize Ribbon":"#6572A8","Pumice Stone":"#C1B8B1","Ripe Persimmon":"#F3875F",
+"Rustic Wilderness":"#6C8563","Rusty Hinge":"#D58F54","Saltwater Taffy":"#F7B3B6","Salty Ocean":"#70B3E1",
+"Salvaged Patina":"#A7DAD8","Scattered Straw":"#F5DDA3","Scorched Timber":"#7D7768","Seedless Preserves":"#A86D98",
+"Shabby Shutters":"#D3D6A0","Shaded Lilac":"#BFB8DB","Speckled Egg":"#C0D3D5","Spiced Marmalade":"#F7AB69",
+"Spun Sugar":"#F2CEE2","Squeezed Lemonade":"#FAEF8F","Stormy Sky":"#90ADBE","Tattered Rose":"#F1CFC4",
+"Tea Dye":"#D7A88B","Tumbled Glass":"#B6DFED","Twisted Citron":"#BEDA8A","Uncharted Mariner":"#508295",
+"Victorian Velvet":"#DAB7BC","Villainous Potion":"#705998","Vintage Photo":"#A68667","Walnut Stain":"#887561",
+"Weathered Wood":"#BDCAD4","Wild Honey":"#EBA95B","Wilted Violet":"#9673B0","Worn Lipstick":"#F5AEB9"
+};
+// Seasonal (Mica Stain / Crayon) colors. Mica is shimmery, so the swatch shows only the base color.
+const SEASONALS = {
+"Bubbling Cauldron":"#7B813A","Burning Ember":"#C25B4B","Cocktail Party":"#D4537C","Crooked Broomstick":"#6C664B",
+"Decayed":"#938C5E","Empty Tomb":"#73757A","Fallen Acorn":"#646345","Flickering Candle":"#CDA955",
+"Fortune Teller":"#91547B","Fresh Balsam":"#819267","Frosted Juniper":"#656B68","Frosty Mint":"#80A993",
+"Frozen Fog":"#A5A6A2","Harvest Moon":"#DBCC60","Hocus Pocus":"#6E5579","Holly Branch":"#BCBD4E",
+"Iron Gate":"#74746A","Jack-o-lantern":"#DC804E","Juniper Berry":"#2E5B7D","Merry Mint":"#3F9284",
+"Mulled Cider":"#B34430","Ominous Twilight":"#4C4F85","Peppermint Stick":"#AB555E","Phantom Mist":"#84918A",
+"Shiny Bauble":"#357689","Snow Flurries":"#407FBC","Specimen":"#636B5A","Sugary Gumdrop":"#D5938D",
+"Tart Cranberry":"#A04D5A","Tree Lot":"#3C5E43","Unravelled":"#A38870","Wicked Elixir":"#82A652",
+"Winter Frost":"#597090","Winterberry":"#C1738F","Wonderland":"#81A6AA","Yuletide":"#933849"
+};
+// Metallics sold as stain, paint, crayon and spritz (no ink pads).
+const METALLICS = {
+"Antiqued Bronze":"#BE8760","Brushed Pewter":"#B5B3B6","Tarnished Brass":"#C4A163"
+};
+
+// All colors by key. Oxides get " Oxide" appended because they share names with inks but look different.
+const COLORS = {}, TYPE = {};
+const keyOf = (ty, n) => ty === "oxide" ? n + " Oxide" : n;
+const TYPE_BASE = { ink:INKS, oxide:OXIDES, seasonal:SEASONALS, metallic:METALLICS };
+for (const [ty, obj] of Object.entries(TYPE_BASE))
+  for (const [n, hex] of Object.entries(obj)){ COLORS[keyOf(ty,n)] = hex; TYPE[keyOf(ty,n)] = ty; }
+
+// Product lines: which products each color is sold in ("all" = every color of that type).
+const LINES = [{"id":"ink-pad","label":"Ink pad","short":"Pad","has":{"ink":"all"}},
+ {"id":"reinker","label":"Re-inker","short":"Re-inker","has":{"ink":"all"}},
+ {"id":"mini-ink","label":"Mini ink","short":"Mini","has":{"ink":["Abandoned Coral","Aged Mahogany","Antique Linen","Barn Door","Black Soot","Blueprint Sketch","Broken China","Brushed Corduroy","Bundled Sage","Candied Apple","Carved Pumpkin","Chipped Sapphire","Cracked Pistachio","Crushed Olive","Dried Marigold","Dusty Concord","Evergreen Bough","Faded Jeans","Festive Berries","Fired Brick","Fossilized Amber","Frayed Burlap","Gathered Twigs","Ground Espresso","Hickory Smoke","Iced Spruce","Kitsch Flamingo","Lucky Clover","Mermaid Lagoon","Milled Lavender","Mowed Lawn","Mustard Seed","Old Paper","Peacock Feathers","Picked Raspberry","Pine Needles","Prize Ribbon","Pumice Stone","Ripe Persimmon","Rusty Hinge","Salty Ocean","Salvaged Patina","Scattered Straw","Seedless Preserves","Shabby Shutters","Speckled Egg","Spiced Marmalade","Spun Sugar","Squeezed Lemonade","Stormy Sky","Tattered Rose","Lumberjack Plaid","Scorched Timber","Lost Shadow","Rustic Wilderness","Forest Moss","Shaded Lilac","Crackling Campfire","Saltwater Taffy","Peeled Paint","Tea Dye","Tumbled Glass","Twisted Citron","Uncharted Mariner","Victorian Velvet","Villainous Potion","Vintage Photo","Walnut Stain","Weathered Wood","Wild Honey","Wilted Violet","Worn Lipstick"]}},
+ {"id":"spray-stain","label":"Spray stain","short":"Stain","has":{"ink":"all","metallic":"all"}},
+ {"id":"paint","label":"Paint","short":"Paint","has":{"ink":"all","metallic":"all"}},
+ {"id":"crayon","label":"Crayon","short":"Crayon","has":{"ink":"all","metallic":"all"}},
+ {"id":"glaze","label":"Embossing glaze","short":"Glaze","has":{"ink":["Abandoned Coral","Aged Mahogany","Antique Linen","Broken China","Bundled Sage","Candied Apple","Chipped Sapphire","Cracked Pistachio","Crushed Olive","Dried Marigold","Evergreen Bough","Fired Brick","Fossilized Amber","Frayed Burlap","Hickory Smoke","Kitsch Flamingo","Mermaid Lagoon","Mowed Lawn","Mustard Seed","Peacock Feathers","Picked Raspberry","Prize Ribbon","Pumice Stone","Rusty Hinge","Salty Ocean","Salvaged Patina","Seedless Preserves","Speckled Egg","Spiced Marmalade","Squeezed Lemonade","Tattered Rose","Lumberjack Plaid","Scorched Timber","Lost Shadow","Rustic Wilderness","Shaded Lilac","Crackling Campfire","Saltwater Taffy","Peeled Paint","Tumbled Glass","Twisted Citron","Uncharted Mariner","Villainous Potion","Vintage Photo","Walnut Stain","Weathered Wood","Wild Honey","Wilted Violet"]}},
+ {"id":"archival","label":"Archival","short":"Archival","has":{"ink":["Barn Door","Black Soot","Crushed Olive","Dusty Concord","Evergreen Bough","Faded Jeans","Fired Brick","Fossilized Amber","Frayed Burlap","Ground Espresso","Hickory Smoke","Kitsch Flamingo","Mermaid Lagoon","Picked Raspberry","Prize Ribbon","Salvaged Patina","Speckled Egg","Spiced Marmalade","Rustic Wilderness","Crackling Campfire","Peeled Paint","Villainous Potion","Vintage Photo","Wild Honey"]}},
+ {"id":"spritz","label":"Spritz","short":"Spritz","has":{"ink":["Antique Linen","Barn Door","Broken China","Bundled Sage","Cracked Pistachio","Crushed Olive","Faded Jeans","Fired Brick","Fossilized Amber","Frayed Burlap","Hickory Smoke","Kitsch Flamingo","Mowed Lawn","Peacock Feathers","Picked Raspberry","Prize Ribbon","Rusty Hinge","Salvaged Patina","Seedless Preserves","Spiced Marmalade","Squeezed Lemonade","Tattered Rose","Lumberjack Plaid","Picket Fence","Rustic Wilderness","Crackling Campfire","Saltwater Taffy","Peeled Paint","Tumbled Glass","Twisted Citron","Uncharted Mariner","Villainous Potion","Vintage Photo","Walnut Stain","Weathered Wood","Wilted Violet","Worn Lipstick"],"metallic":"all"}},
+ {"id":"oxide-pad","label":"Oxide pad","short":"Pad","has":{"oxide":"all"}},
+ {"id":"oxide-reinker","label":"Oxide re-inker","short":"Re-inker","has":{"oxide":"all"}},
+ {"id":"oxide-mini","label":"Oxide mini","short":"Mini","has":{"oxide":["Abandoned Coral","Aged Mahogany","Antique Linen","Barn Door","Black Soot","Blueprint Sketch","Broken China","Brushed Corduroy","Bundled Sage","Candied Apple","Carved Pumpkin","Chipped Sapphire","Cracked Pistachio","Crackling Campfire","Crushed Olive","Dried Marigold","Dusty Concord","Evergreen Bough","Faded Jeans","Festive Berries","Fired Brick","Forest Moss","Fossilized Amber","Frayed Burlap","Gathered Twigs","Ground Espresso","Hickory Smoke","Iced Spruce","Kitsch Flamingo","Lost Shadow","Lucky Clover","Lumberjack Plaid","Mermaid Lagoon","Milled Lavender","Mowed Lawn","Mustard Seed","Old Paper","Peacock Feathers","Peeled Paint","Picked Raspberry","Pine Needles","Prize Ribbon","Pumice Stone","Ripe Persimmon","Rustic Wilderness","Rusty Hinge","Saltwater Taffy","Salty Ocean","Salvaged Patina","Scorched Timber","Seedless Preserves","Shabby Shutters","Shaded Lilac","Speckled Egg","Spiced Marmalade","Spun Sugar","Squeezed Lemonade","Stormy Sky","Tattered Rose","Tea Dye","Tumbled Glass","Twisted Citron","Uncharted Mariner","Victorian Velvet","Villainous Potion","Vintage Photo","Walnut Stain","Weathered Wood","Wild Honey","Wilted Violet","Worn Lipstick"]}},
+ {"id":"oxide-spray","label":"Oxide spray","short":"Spray","has":{"oxide":"all"}},
+ {"id":"mica","label":"Mica stain","short":"Mica","has":{"seasonal":"all"}},
+ {"id":"crayon","label":"Crayon","short":"Crayon","has":{"seasonal":"all"}}];
+const LINE_LABEL = {}, LINE_SHORT = {}, LINE_OF = {};
+Object.keys(COLORS).forEach(k => LINE_OF[k] = []);
+for (const l of LINES){
+  LINE_LABEL[l.id] = LINE_LABEL[l.id] || l.label; LINE_SHORT[l.id] = LINE_SHORT[l.id] || l.short;
+  for (const [ty, v] of Object.entries(l.has))
+    for (const n of (v === "all" ? Object.keys(TYPE_BASE[ty]) : v)){ const k = keyOf(ty, n); if (!LINE_OF[k].includes(l.id)) LINE_OF[k].push(l.id); }
+}
+const LINE_IDS = [...new Set(LINES.map(l => l.id))];
+const LINE_COUNT = Object.fromEntries(LINE_IDS.map(id => [id, Object.keys(COLORS).filter(k => LINE_OF[k].includes(id)).length]));
+const inFilter = n => lineFilter.size === 0 || LINE_OF[n].some(id => lineFilter.has(id));
+const TYPE_LABEL = { ink:"Distress Ink", oxide:"Distress Oxide", seasonal:"Seasonal (shimmery mica)", metallic:"Metallic" };
+
 const LAST_CHECKED = "Dec 2026"; // updated by the monthly check
-const NAMES = Object.keys(INKS);
-const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(INKS[n])]));
-const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(INKS[n])]));
+const NAMES = Object.keys(COLORS);
+const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(COLORS[n])]));
+const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(COLORS[n])]));
 // ---- Page theme: derive page colors from the picked ink's Trio / Quartet ----
 const oklabToLinear = (L,a,b) => {
   const l = (L+0.3963377774*a+0.2158037573*b)**3, m = (L-0.1055613458*a-0.0638541728*b)**3, s = (L-0.0894841775*a-1.2914855480*b)**3;
@@ -200,16 +286,16 @@ function applyTheme(){
   root.setProperty("--bg", bg); root.setProperty("--card", card); root.setProperty("--line", line);
   root.setProperty("--ink", ink); root.setProperty("--muted", muted);
   root.setProperty("--accent", accent); root.setProperty("--accent-ink", "#ffffff");
-  bar.innerHTML = pal.map(n => `<span style="background:${INKS[n]}" title="${n}"></span>`).join("");
+  bar.innerHTML = pal.map(n => `<span style="background:${COLORS[n]}" title="${n}"></span>`).join("");
   bar.classList.remove("off");
-  $("themelabel").innerHTML = pal.join(" + ") + `<span class="themedots">${pal.map(n => `<i style="background:${INKS[n]}"></i>`).join("")}</span>`;
+  $("themelabel").innerHTML = pal.join(" + ") + `<span class="themedots">${pal.map(n => `<i style="background:${COLORS[n]}"></i>`).join("")}</span>`;
 }
 
 const NEUTRAL_C = 0.03; // below this, hue is meaningless
 
 // Nearest real inks to a target Lab point, skipping any in `skip`.
 function nearest(target, skip, n){
-  return NAMES.filter(x => !skip.has(x))
+  return NAMES.filter(x => !skip.has(x) && inFilter(x))
     .sort((a,b) => dist(LAB[a],target)-dist(LAB[b],target)).slice(0,n);
 }
 
@@ -231,8 +317,9 @@ function pickPartners(base, name, rot, dL, used, n = 2){
   let tL, tC, tH, aT;
   if (tonal){ tL = Math.min(.97, Math.max(.1, base.L+dL)); tC = base.C*(dL>0 ? 0.8 : 0.9); tH = base.h; aT = aBase; }
   else      { aT = (aBase+rot+360)%360; tL = base.L; tC = base.C; tH = fromArtist(aT); }
-  const pool = NAMES.filter(x => x!==name && !used.has(x))
+  const poolFor = f => NAMES.filter(x => x!==name && !used.has(x) && (!f || inFilter(x)))
     .filter(x => tonal && neutralBase ? LCH[x].C < 0.05 : LCH[x].C >= NEUTRAL_C);
+  let pool = poolFor(true); if (pool.length < n) pool = poolFor(false);   // filter too narrow: fall back to every color
   const sep = tonal ? 0 : 15;                       // never return a near-twin of the selected ink
   const windows = tonal ? (neutralBase ? [360] : [25]) : [30,45,70,180];
   let cand = [];
@@ -489,13 +576,25 @@ function sceneFor(key, opt = 0){
   return slots.map((x,i) => ({...x, ink:inksFor[i]}));
 }
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false;
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set();
 
 const $ = id => document.getElementById(id);
 
+const sh = n => TYPE[n] === "seasonal" || TYPE[n] === "metallic" ? " sh" : "";
+const swHtml = n => `<span class="sw${sh(n)}" style="background-color:${COLORS[n]}"></span>`;
+function pills(n){
+  const ty = (TYPE[n] === "seasonal" || TYPE[n] === "metallic") ? `<i class="ty">${TYPE[n] === "seasonal" ? "Seasonal" : "Metallic"} ✦</i>` : "";
+  return `<span class="bds">${ty}${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}">${LINE_SHORT[id]}</i>`).join("")}</span>`;
+}
 function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
-    <span class="sw" style="background:${INKS[name]}"></span>${name}</button>`;
+    ${swHtml(name)}${name}${pills(name)}</button>`;
+}
+function renderChips(){
+  $("lineChips").innerHTML = LINE_IDS.map(id =>
+    `<button data-l="${id}" aria-pressed="${lineFilter.has(id)}">${LINE_LABEL[id]} <small>${LINE_COUNT[id]}</small></button>`).join("")
+    + (lineFilter.size ? `<button data-l="__clear">Clear</button>` : "");
+  $("filtSum").textContent = lineFilter.size ? `Filter by product line (${lineFilter.size} selected)` : "Filter by product line";
 }
 const FAMILIES = ["Reds & pinks","Oranges & yellows","Greens","Blues & teals","Purples","Browns & neutrals"];
 function family(n){
@@ -513,6 +612,7 @@ function family(n){
 const FAM = Object.fromEntries(FAMILIES.map(f=>[f,NAMES.filter(n=>family(n)===f).sort((a,b)=>LCH[b].L-LCH[a].L)]));
 const slug = f => "f-"+f.replace(/\W+/g,"-");
 // Rainbow: red -> orange -> yellow -> green -> blue -> purple -> pink; grays/browns last, light to dark.
+const ALPHA = [...NAMES].sort((a,b) => a.localeCompare(b));
 const RAINBOW = [...NAMES].sort((a,b)=>{
   const na=family(a)==="Browns & neutrals", nb=family(b)==="Browns & neutrals";
   if (na!==nb) return na-nb;
@@ -525,11 +625,11 @@ function renderGrid(){
   let html;
   if (sortBy==="family"){
     html = FAMILIES.map(f=>{
-      const items = FAM[f].filter(match); if(!items.length) return "";
-      return `<h3 class="fam" id="${slug(f)}"><i style="background:${INKS[items[items.length>>1]]}"></i>${f}</h3><div class="grid">${items.map(swatchBtn).join("")}</div>`;
+      const items = FAM[f].filter(match).filter(inFilter); if(!items.length) return "";
+      return `<h3 class="fam" id="${slug(f)}"><i style="background:${COLORS[items[items.length>>1]]}"></i>${f}</h3><div class="grid">${items.map(swatchBtn).join("")}</div>`;
     }).join("");
   } else {
-    const list = (sortBy==="alpha" ? NAMES : RAINBOW).filter(match);
+    const list = (sortBy==="alpha" ? ALPHA : RAINBOW).filter(match).filter(inFilter);
     html = list.length ? `<div class="grid">${list.map(swatchBtn).join("")}</div>` : "";
   }
   $("grid").innerHTML = html || `<p class="desc">No inks match.</p>`;
@@ -538,9 +638,9 @@ function renderGrid(){
 function sceneArt(parts, cls){
   const sky = parts.filter(x=>x.part==="sky"), disc = hideObjects ? null : parts.find(x=>x.part==="disc"), land = hideObjects ? null : parts.find(x=>x.part==="land");
   return `<div class="scene ${cls||""}" aria-hidden="true">
-    <div class="sky" style="background:linear-gradient(to bottom,${sky.map(x=>INKS[x.ink]).join(",")})"></div>
-    ${disc ? `<div class="sun" style="background:${INKS[disc.ink]}"></div>` : ""}
-    ${land ? `<div class="land" style="background:${INKS[land.ink]}"></div>` : ""}
+    <div class="sky" style="background:linear-gradient(to bottom,${sky.map(x=>COLORS[x.ink]).join(",")})"></div>
+    ${disc ? `<div class="sun" style="background:${COLORS[disc.ink]}"></div>` : ""}
+    ${land ? `<div class="land" style="background:${COLORS[land.ink]}"></div>` : ""}
   </div>`;
 }
 function renderScenes(){
@@ -549,7 +649,7 @@ function renderScenes(){
   const parts = sceneFor(scene, option);
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
   const rowHtml = x =>
-    `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
+    `<button class="match" data-n="${x.ink}"><span class="sw${sh(x.ink)}" style="background-color:${COLORS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
   const rows = sky.map(rowHtml).join("");
   const objects = parts.filter(x => x.part !== "sky");
   const objectsHtml = objects.length && !hideObjects ? `<h3 class="sunh">Objects</h3><div class="row sunrows">${objects.map(rowHtml).join("")}</div>` : "";
@@ -587,21 +687,22 @@ function renderResults(){
   });
   const strip = [selected, ...slots.map(s=>s.picks[0])];
   $("results").innerHTML = `
-    <div class="sel"><span class="sw" style="background:${INKS[selected]}"></span>
-      <div><h2>${selected}</h2><small>${INKS[selected]} · hue ${Math.round(base.h)}°${neutral?" · neutral":""}</small></div></div>
+    <div class="sel"><span class="sw${sh(selected)}" style="background-color:${COLORS[selected]}"></span>
+      <div><h2>${selected}</h2><small>${TYPE_LABEL[TYPE[selected]]} · ${COLORS[selected]} · hue ${Math.round(base.h)}°${neutral?" · neutral":""}</small></div></div>
+    <div class="comes"><span>Comes as</span>${LINE_OF[selected].map(id=>`<i>${LINE_LABEL[id]}</i>`).join("")}</div>
     <details class="how"><summary>How do these work?</summary>
-      <p>Imagine a color wheel: red, orange, yellow, green, blue, purple, then back to red. Colors in certain spots relative to yours tend to look good together. Pick a style below and the app finds the closest real Distress Ink to each spot.</p></details>
+      <p>Imagine a color wheel: red, orange, yellow, green, blue, purple, then back to red. Colors in certain spots relative to yours tend to look good together. Pick a style below and the app finds the closest real color to each spot.</p></details>
     <div class="tabs" role="group" aria-label="Pairing style">
       ${Object.keys(HARMONIES).map(k=>`<button data-m="${k}" aria-pressed="${k===mode}">${k}</button>`).join("")}
     </div>
     <p class="desc">${h.desc} <em>(Designers call this &ldquo;${h.term}&rdquo;.)</em>${forced ? " This ink is close to gray, so it has no clear color direction. Showing lighter and darker partners instead." : ""}</p>
     ${slots.map(s=>`<div class="slot"><h3>${s.label}</h3><div class="row">
-      ${s.picks.map(p=>`<button class="match" data-n="${p}"><span class="sw" style="background:${INKS[p]}"></span>${p}</button>`).join("")}
+      ${s.picks.map(p=>`<button class="match" data-n="${p}"><span class="sw${sh(p)}" style="background-color:${COLORS[p]}"></span>${p}</button>`).join("")}
     </div></div>`).join("")}
     <h3 style="margin:0;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Palette</h3>
-    <div class="strip">${strip.map(n=>`<span style="background:${INKS[n]}" title="${n}"></span>`).join("")}</div>
+    <div class="strip">${strip.map(n=>`<span style="background:${COLORS[n]}" title="${n}"></span>`).join("")}</div>
     <button id="back" class="backbtn">↑ Pick another ink</button>
-    <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock. Click any match to jump to it.</p>`;
+    <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock. Click any match to jump to it.${strip.some(n=>TYPE[n]==="seasonal"||TYPE[n]==="metallic") ? " Seasonal and metallic colors are shimmery, so a flat swatch only shows their base color." : ""}${strip.some(n=>TYPE[n]==="oxide") ? " Oxides share names with Distress Inks but are different, chalkier colors that react with water." : ""}</p>`;
   applyTheme();
 }
 
@@ -621,6 +722,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("#showObj")){ hideObjects = !$("showObj").checked; if (view === "scenes") renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
+  const ln = e.target.closest("[data-l]")?.dataset.l;
+  if (ln){ if (ln === "__clear") lineFilter.clear(); else if (lineFilter.has(ln)) lineFilter.delete(ln); else lineFilter.add(ln); renderChips(); renderGrid(); renderResults(); }
   const t = e.target.closest("[data-t]")?.dataset.t;
   if (t){ themeMode = t; applyTheme(); }
   const v = e.target.closest("[data-v]")?.dataset.v;
@@ -629,7 +732,9 @@ document.addEventListener("click", e => {
   if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
 });
 $("q").addEventListener("input", renderGrid);
-$("badges").textContent = `${NAMES.length} inks found · last checked ${LAST_CHECKED}`;
+const nOf = t => NAMES.filter(n => TYPE[n] === t).length;
+$("badges").textContent = `${NAMES.length} colors found (${nOf("ink")} inks, ${nOf("oxide")} oxides, ${nOf("seasonal")} seasonal, ${nOf("metallic")} metallic) · last checked ${LAST_CHECKED}`;
+renderChips();
 renderGrid(); renderResults();
 </script>
 </body>
