@@ -908,8 +908,7 @@ document.addEventListener("click", e => {
   const allBtn = row.querySelector("[data-iall]"), all = ids.every(id => next.includes(id)); allBtn.setAttribute("aria-pressed", all); allBtn.textContent = all ? "Clear" : "All";
   updateInvCount();
 });
-const nOf = t => NAMES.filter(n => TYPE[n] === t).length;
-$("badges").textContent = `${NAMES.length} colors found (${nOf("ink")} inks, ${nOf("oxide")} oxides, ${nOf("seasonal")} seasonal, ${nOf("metallic")} metallic) · last checked ${LAST_CHECKED}`;
+$("badges").textContent = `${NAMES.length} colors found · last checked ${LAST_CHECKED}`;
 renderChips();
 renderGrid(); renderResults();
 </script>
