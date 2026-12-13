@@ -114,7 +114,7 @@
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
 <header>
   <h1>Distress Ink Pairings</h1>
-  <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are grouped by hue, light to dark.</p>
+  <p>Pick a Tim Holtz Distress ink, oxide or seasonal color to see which others go with it. Colors are shown in rainbow order by default; use Sort to change that.</p>
   <div class="badges" id="badges"></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button></div>
   <div class="settings" id="themeCtl"><span>Page theme:</span>
@@ -127,10 +127,10 @@
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
     <div class="toolbar"><button id="filtBtn" class="fbtn" aria-expanded="false" aria-controls="filtPanel">Filter</button>
     <div class="dd">
-      <button id="sortBtn" class="fbtn" aria-expanded="false" aria-controls="sortPanel"><span class="k">Sort:</span><span id="sortLbl">By color group</span></button>
+      <button id="sortBtn" class="fbtn" aria-expanded="false" aria-controls="sortPanel"><span class="k">Sort:</span><span id="sortLbl">Rainbow</span></button>
       <div class="ddmenu" id="sortPanel" role="group" aria-label="Sort colors" hidden><div id="sorts">
-        <button data-s="family" aria-pressed="true">By color group</button>
-        <button data-s="rainbow" aria-pressed="false">Rainbow</button>
+        <button data-s="family" aria-pressed="false">By color group</button>
+        <button data-s="rainbow" aria-pressed="true">Rainbow</button>
         <button data-s="alpha" aria-pressed="false">A–Z</button>
       </div></div>
     </div>
@@ -599,7 +599,7 @@ function sceneFor(key, opt = 0){
   return slots.map((x,i) => ({...x, ink:inksFor[i]}));
 }
 
-let selected = "Tattered Rose", mode = "Opposite", sortBy = "family", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set();
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "rainbow", scene = "Summer sunset", option = 0, view = "inks", hideObjects = false, lineFilter = new Set();
 
 const $ = id => document.getElementById(id);
 
