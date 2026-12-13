@@ -558,9 +558,8 @@ function sceneArt(parts, cls){
 function renderScenes(){
   $("sceneGrid").innerHTML = Object.keys(SCENES).map(k =>
     `<button class="scenebtn" data-p="${k}" aria-pressed="${k===scene}">${sceneArt(sceneFor(k),"thumb")}<span>${k}</span></button>`).join("");
-  const parts = sceneFor(scene, option), p = SCENES[scene];
+  const parts = sceneFor(scene, option);
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
-  const shown = hideObjects ? sky : parts;
   const rowHtml = x =>
     `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
   const rows = sky.map(rowHtml).join("");
@@ -568,8 +567,7 @@ function renderScenes(){
   const objectsHtml = objects.length && !hideObjects ? `<h3 class="sunh">Objects</h3><div class="row sunrows">${objects.map(rowHtml).join("")}</div>` : "";
   const opts = Array.from({length:OPTIONS}, (_,o) => `<button data-o="${o}" aria-pressed="${o===option}">Option ${o+1}</button>`).join("");
   $("results").innerHTML = `
-    <div class="sel"><div><h2>${scene}</h2><small>${shown.length} inks</small></div></div>
-    <p class="desc">${p.blurb}</p>
+    <div class="sel"><div><h2>${scene}</h2></div></div>
     <div class="tabs" role="group" aria-label="Ink option">${opts}</div>
     ${sceneArt(parts)}
     <h3 class="sunh">Top to bottom</h3>
