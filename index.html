@@ -605,7 +605,8 @@ const $ = id => document.getElementById(id);
 const sh = n => TYPE[n] === "seasonal" || TYPE[n] === "metallic" ? " sh" : "";
 const swHtml = n => `<span class="sw${sh(n)}" style="background-color:${COLORS[n]}"></span>`;
 function pills(n){
-  return `<span class="bds">${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}">${LINE_SHORT[id]}</i>`).join("")}</span>`;
+  const ty = TYPE[n] === "seasonal" ? "<i>Seasonal</i>" : TYPE[n] === "metallic" ? "<i>Metallic</i>" : "";
+  return `<span class="bds">${ty}${LINE_OF[n].map(id => `<i class="${lineFilter.has(id) ? "on" : ""}">${LINE_SHORT[id]}</i>`).join("")}</span>`;
 }
 function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
