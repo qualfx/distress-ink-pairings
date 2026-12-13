@@ -151,6 +151,7 @@
         <button data-s="family" aria-pressed="false">By color group</button>
         <button data-s="rainbow" aria-pressed="true">Rainbow</button>
         <button data-s="alpha" aria-pressed="false">A–Z</button>
+        <button data-s="owned" aria-pressed="false">Owned first</button>
       </div></div>
     </div>
     </div>
@@ -781,7 +782,8 @@ function renderGrid(){
       return `<h3 class="fam" id="${slug(f)}"><i style="background:${COLORS[items[items.length>>1]]}"></i>${f}</h3><div class="grid">${items.map(swatchBtn).join("")}</div>`;
     }).join("");
   } else {
-    const list = (sortBy==="alpha" ? ALPHA : RAINBOW).filter(match).filter(inFilter);
+    const base = sortBy === "alpha" ? ALPHA : sortBy === "owned" ? [...RAINBOW.filter(k => owned[k]), ...RAINBOW.filter(k => !owned[k])] : RAINBOW;
+    const list = base.filter(match).filter(inFilter);
     html = list.length ? `<div class="grid">${list.map(swatchBtn).join("")}</div>` : "";
   }
   $("grid").innerHTML = html || `<p class="desc">No inks match.</p>`;
