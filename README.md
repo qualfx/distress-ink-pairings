@@ -1,4 +1,4 @@
-# Distress Ink Pairings
+# Tim Holtz Distress Ink Color Pairing
 
 Pick a Tim Holtz Distress color and see which others go with it. Built for card makers and paper crafters who want to choose inks that work together, and keep track of the ones they own.
 

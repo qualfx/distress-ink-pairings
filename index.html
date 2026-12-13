@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Distress Ink Pairings</title>
+<title>Tim Holtz Distress Ink Color Pairing</title>
 <style>
   :root { --bg:#f6f1e7; --ink:#2a2622; --muted:#7a7066; --line:#ddd3c2; --card:#fffdf8; --accent:#2a2622; --accent-ink:#ffffff; }
   * { box-sizing:border-box; }
@@ -133,7 +133,7 @@
 <body>
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
 <header>
-  <h1>Distress Ink Pairings</h1>
+  <h1>Tim Holtz Distress Ink Color Pairing</h1>
   <p>Pick a Distress ink, oxide or seasonal color to see what goes with it, and keep track of the ones you own.</p>
   <div class="badges"><span id="badges"></span> · <a class="ghlink" href="https://github.com/qualfx/distress-ink-pairings" target="_blank" rel="noopener">View the code on GitHub ↗</a></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button><button data-v="inventory" aria-pressed="false">My inventory</button></div>
@@ -322,7 +322,11 @@ function fitContrast(L, C, h, against, min){
   return hex;
 }
 let themeMode = "trio";
+// Until someone picks an ink, the page wears a fixed, hand-picked Trio so it always opens looking intentional.
+const DEFAULT_PALETTE = ["Tattered Rose", "Brushed Corduroy Oxide", "Broken China"];
+let userPicked = false;
 function themePalette(){
+  if (!userPicked && themeMode === "trio" && selected === DEFAULT_PALETTE[0]) return DEFAULT_PALETTE.slice();
   const base = LCH[selected], harm = HARMONIES[base.C < NEUTRAL_C ? "Light & dark" : (themeMode === "quartet" ? "Quartet" : "Trio")];
   const used = new Set([selected]), out = [selected];
   harm.slots.forEach(([label,rot,dL]) => { const p = pickPartners(base, selected, rot, dL, used)[0]; used.add(p); out.push(p); });
@@ -866,7 +870,7 @@ function renderResults(){
 document.addEventListener("click", e => {
   const n = e.target.closest("[data-n]")?.dataset.n, m = e.target.closest("[data-m]")?.dataset.m;
   if (n){
-    selected = n; if (view !== "inks") setView("inks"); else { renderGrid(); renderResults(); }
+    selected = n; userPicked = true; if (view !== "inks") setView("inks"); else { renderGrid(); renderResults(); }
     // On phones the results sit below the list, so bring them into view.
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"});
   }
