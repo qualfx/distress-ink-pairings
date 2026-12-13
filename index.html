@@ -54,6 +54,10 @@
   .sunrows .match{flex:none;width:100%;min-width:0;justify-content:flex-start;text-align:left}
   .sunrows .match > span:last-child{text-align:left;line-height:1.3}
   .sunrows .match .sw{width:30px;height:30px}
+  .sunrows .match{align-items:center;gap:10px}
+  .sunrows .num{flex:none;width:1.6em;text-align:right;font:600 15px system-ui,sans-serif;color:var(--muted)}
+  .sunrows .nm{font-size:15px}
+  .sunrows .nm .lbl{margin-left:8px}
   .sunrows .lbl{font-size:11px}
   .sunrows .match.chosen{outline:2px solid var(--ink)}
   .lbl{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
@@ -543,7 +547,7 @@ function renderScenes(){
   const parts = sceneFor(scene, option), p = SCENES[scene];
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
   const rows = parts.map((x,i) =>
-    `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span><small class="lbl">${i+1}. ${x.label}</small><br>${x.ink}</span></button>`).join("");
+    `<button class="match" data-n="${x.ink}"><span class="num">${i+1}</span><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`).join("");
   const opts = Array.from({length:OPTIONS}, (_,o) => `<button data-o="${o}" aria-pressed="${o===option}">Option ${o+1}</button>`).join("");
   $("results").innerHTML = `
     <div class="sel"><div><h2>${scene}</h2><small>${parts.length} inks</small></div></div>
