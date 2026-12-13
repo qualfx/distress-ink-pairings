@@ -71,9 +71,16 @@
   .themebar{display:flex;height:10px;transition:opacity .3s}
   .themebar span{flex:1;transition:background-color .4s}
   .themebar.off{opacity:0}
-  .themectl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px;font:13px system-ui,sans-serif;color:var(--muted)}
-  .themectl .tabs{margin:6px 0}
-  .themectl .tabs button{padding:3px 11px}
+  header h1{padding-right:56px}
+  .menu{position:absolute;top:16px;right:14px;z-index:10;font:14px system-ui,sans-serif}
+  .menubtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .menubtn[aria-expanded=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .menupanel{position:absolute;top:50px;right:0;width:280px;max-width:calc(100vw - 28px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.14)}
+  .msec + .msec{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .msec h4{margin:0 0 2px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .mhint{margin:2px 0 8px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+  .msec .tabs{margin:6px 0}
+  .mlabel{font-size:12.5px;line-height:1.5;color:var(--muted)}
   .themedots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
   .themedots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
   .note { margin-top:18px; color:var(--muted); font:12px/1.4 system-ui,sans-serif; }
@@ -81,13 +88,19 @@
 </head>
 <body>
 <div class="themebar off" id="themebar" aria-hidden="true"></div>
+<div class="menu" id="menu">
+  <button id="menuBtn" class="menubtn" aria-label="Settings menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
+  <div class="menupanel" id="menuPanel" hidden>
+    <div class="msec"><h4>Page theme</h4><p class="mhint">Re-colors the page using the Trio or Quartet of the ink you pick.</p>
+      <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
+      <div class="mlabel" id="themelabel"></div></div>
+    <div class="msec"><h4>Card scenes</h4><div class="tabs"><button id="hideObj" aria-pressed="false">Hide objects</button></div><p class="mhint" style="margin-bottom:0">Shows only the background: no sun, moon or ground.</p></div>
+  </div>
+</div>
 <header>
   <h1>Distress Ink Pairings</h1>
   <p>Pick a Tim Holtz Distress Ink to see which other inks go with it. Inks are grouped by color, light to dark.</p>
   <div class="badges" id="badges"></div>
-  <div class="themectl" id="themectl"><span>Page theme from your ink:</span>
-    <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
-    <span id="themelabel"></span></div>
   <div class="tabs" id="views" role="group" aria-label="View"><button data-v="inks" aria-pressed="true">Pair an ink</button><button data-v="scenes" aria-pressed="false">Card scenes</button></div>
 </header>
 <main>
@@ -148,6 +161,8 @@ const LAST_CHECKED = "Dec 2026"; // updated by the monthly check
 const NAMES = Object.keys(INKS);
 const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(INKS[n])]));
 const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(INKS[n])]));
+function setMenu(open){ $("menuPanel").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menuPanel").hidden){ setMenu(false); $("menuBtn").focus(); } });
 // ---- Page theme: derive page colors from the picked ink's Trio / Quartet ----
 const oklabToLinear = (L,a,b) => {
   const l = (L+0.3963377774*a+0.2158037573*b)**3, m = (L-0.1055613458*a-0.0638541728*b)**3, s = (L-0.0894841775*a-1.2914855480*b)**3;
@@ -545,7 +560,7 @@ function renderScenes(){
     `<button class="scenebtn" data-p="${k}" aria-pressed="${k===scene}">${sceneArt(sceneFor(k),"thumb")}<span>${k}</span></button>`).join("");
   const parts = sceneFor(scene, option), p = SCENES[scene];
   const sky = parts.filter(x=>x.part==="sky"), disc = parts.find(x=>x.part==="disc"), land = parts.find(x=>x.part==="land");
-  const hasObjects = !!(disc || land), shown = hideObjects ? sky : parts;
+  const shown = hideObjects ? sky : parts;
   const rowHtml = x =>
     `<button class="match" data-n="${x.ink}"><span class="sw" style="background:${INKS[x.ink]}"></span><span class="nm">${x.ink}${x.part === "sky" ? "" : ` <small class="lbl">${x.label}</small>`}</span></button>`;
   const rows = sky.map(rowHtml).join("");
@@ -556,7 +571,6 @@ function renderScenes(){
     <div class="sel"><div><h2>${scene}</h2><small>${shown.length} inks</small></div></div>
     <p class="desc">${p.blurb}</p>
     <div class="tabs" role="group" aria-label="Ink option">${opts}</div>
-    ${hasObjects ? `<div class="tabs"><button id="hideObj" aria-pressed="${hideObjects}">${hideObjects ? "Show objects" : "Hide objects"}</button></div>` : ""}
     ${sceneArt(parts)}
     <h3 class="sunh">Top to bottom</h3>
     <div class="row sunrows">${rows}</div>
@@ -616,7 +630,8 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-p]")?.dataset.p;
   const o = e.target.closest("[data-o]")?.dataset.o;
   if (o !== undefined){ option = +o; renderScenes(); }
-  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; renderScenes(); }
+  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; $("hideObj").setAttribute("aria-pressed", String(hideObjects)); if (view === "scenes") renderScenes(); }
+  if (e.target.closest("#menuBtn")) setMenu($("menuPanel").hidden); else if (!e.target.closest("#menuPanel")) setMenu(false);
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
   const t = e.target.closest("[data-t]")?.dataset.t;
