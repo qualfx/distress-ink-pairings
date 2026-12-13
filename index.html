@@ -71,10 +71,19 @@
   .themebar{display:flex;height:10px;transition:opacity .3s}
   .themebar span{flex:1;transition:background-color .4s}
   .themebar.off{opacity:0}
-  .filt{margin:8px 0 2px;font:13px system-ui,sans-serif;color:var(--muted)}
-  .filt summary{cursor:pointer;padding:4px 0}
-  .filt .tabs{margin:6px 0}
-  .filt .tabs button small{opacity:.65;margin-left:2px}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0}
+  .toolbar .tabs{margin:0}
+  .fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font:13px system-ui,sans-serif;cursor:pointer}
+  .fbtn[aria-expanded=true],.fbtn.on{border-color:var(--accent)}
+  .fbtn .n{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:600}
+  .filtpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}
+  .fgrp + .fgrp{margin-top:10px}
+  .fgrp h4{margin:0 0 5px;font:600 11px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .fgrp .tabs{margin:0}
+  .fgrp .tabs button{padding:3px 10px;font-size:12.5px}
+  .fgrp .tabs button small{opacity:.65;margin-left:2px}
+  .filtnote{margin:0 0 10px;font:13px/1.4 system-ui,sans-serif;color:var(--muted)}
+  .filtnote button{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer}
   .grid .ink{display:flex;flex-direction:column;justify-content:flex-start}
   .bds{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
   .bds i{font:normal 9.5px/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;background:rgba(0,0,0,.06);color:var(--muted)}
@@ -108,12 +117,15 @@
 <main>
   <section id="inkPane">
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
-    <details class="filt" id="filt"><summary id="filtSum">Filter by product line</summary><div class="tabs" id="lineChips" role="group" aria-label="Filter by product line"></div></details>
+    <div class="toolbar"><button id="filtBtn" class="fbtn" aria-expanded="false" aria-controls="filtPanel">Filter</button>
     <div class="tabs" role="group" aria-label="Sort inks" id="sorts">
       <button data-s="family" aria-pressed="true">By color group</button>
       <button data-s="rainbow" aria-pressed="false">Rainbow</button>
       <button data-s="alpha" aria-pressed="false">A–Z</button>
     </div>
+    </div>
+    <div class="filtpanel" id="filtPanel" role="group" aria-label="Filter by product line" hidden></div>
+    <p class="filtnote" id="filtNote" hidden></p>
     <div id="grid"></div>
   </section>
   <section id="scenesPane" hidden><div class="scenegrid" id="sceneGrid"></div></section>
@@ -590,11 +602,21 @@ function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
     ${swHtml(name)}${name}${pills(name)}</button>`;
 }
+const FILTER_GROUPS = [
+  ["Distress Ink", ["ink-pad","reinker","mini-ink","spray-stain","paint","crayon","glaze","archival","spritz"]],
+  ["Distress Oxide", ["oxide-pad","oxide-reinker","oxide-mini","oxide-spray"]],
+  ["Seasonal", ["mica"]],
+];
 function renderChips(){
-  $("lineChips").innerHTML = LINE_IDS.map(id =>
-    `<button data-l="${id}" aria-pressed="${lineFilter.has(id)}">${LINE_LABEL[id]} <small>${LINE_COUNT[id]}</small></button>`).join("")
-    + (lineFilter.size ? `<button data-l="__clear">Clear</button>` : "");
-  $("filtSum").textContent = lineFilter.size ? `Filter by product line (${lineFilter.size} selected)` : "Filter by product line";
+  const chip = id => `<button data-l="${id}" aria-pressed="${lineFilter.has(id)}">${LINE_LABEL[id]} <small>${LINE_COUNT[id]}</small></button>`;
+  $("filtPanel").innerHTML = FILTER_GROUPS.map(([g, ids]) =>
+    `<div class="fgrp"><h4>${g}</h4><div class="tabs">${ids.map(chip).join("")}</div></div>`).join("");
+  const n = lineFilter.size;
+  $("filtBtn").innerHTML = "Filter" + (n ? ` <b class="n">${n}</b>` : "");
+  $("filtBtn").classList.toggle("on", n > 0);
+  const note = $("filtNote");
+  note.hidden = n === 0;
+  if (n) note.innerHTML = `Showing ${NAMES.filter(inFilter).length} colors sold as ${[...lineFilter].map(id => LINE_LABEL[id]).join(" or ")}. <button data-l="__clear">Clear filter</button>`;
 }
 const FAMILIES = ["Reds & pinks","Oranges & yellows","Greens","Blues & teals","Purples","Browns & neutrals"];
 function family(n){
@@ -722,6 +744,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#showObj")){ hideObjects = !$("showObj").checked; if (view === "scenes") renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
+  if (e.target.closest("#filtBtn")){ const open = $("filtPanel").hidden; $("filtPanel").hidden = !open; $("filtBtn").setAttribute("aria-expanded", String(open)); }
   const ln = e.target.closest("[data-l]")?.dataset.l;
   if (ln){ if (ln === "__clear") lineFilter.clear(); else if (lineFilter.has(ln)) lineFilter.delete(ln); else lineFilter.add(ln); renderChips(); renderGrid(); renderResults(); }
   const t = e.target.closest("[data-t]")?.dataset.t;
