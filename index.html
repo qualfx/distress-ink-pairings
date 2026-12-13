@@ -118,11 +118,14 @@
   <section id="inkPane">
     <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
     <div class="toolbar"><button id="filtBtn" class="fbtn" aria-expanded="false" aria-controls="filtPanel">Filter</button>
-    <div class="tabs" role="group" aria-label="Sort inks" id="sorts">
-      <button data-s="family" aria-pressed="true">By color group</button>
-      <button data-s="rainbow" aria-pressed="false">Rainbow</button>
-      <button data-s="alpha" aria-pressed="false">A–Z</button>
+    <button id="sortBtn" class="fbtn" aria-expanded="false" aria-controls="sortPanel">Sort: <span id="sortLbl">By color group</span></button>
     </div>
+    <div class="filtpanel" id="sortPanel" hidden>
+      <div class="fgrp"><h4>Sort colors</h4><div class="tabs" role="group" aria-label="Sort colors" id="sorts">
+        <button data-s="family" aria-pressed="true">By color group</button>
+        <button data-s="rainbow" aria-pressed="false">Rainbow</button>
+        <button data-s="alpha" aria-pressed="false">A–Z</button>
+      </div></div>
     </div>
     <div class="filtpanel" id="filtPanel" role="group" aria-label="Filter by product line" hidden></div>
     <p class="filtnote" id="filtNote" hidden></p>
@@ -602,6 +605,7 @@ function swatchBtn(name){
   return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
     ${swHtml(name)}${name}${pills(name)}</button>`;
 }
+function setPanel(which, open){ $(which+"Panel").hidden = !open; $(which+"Btn").setAttribute("aria-expanded", String(open)); }
 const FILTER_GROUPS = [
   ["Distress Ink", ["ink-pad","reinker","mini-ink","spray-stain","paint","crayon","glaze","archival","spritz"]],
   ["Distress Oxide", ["oxide-pad","oxide-reinker","oxide-mini","oxide-spray"]],
@@ -744,7 +748,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("#showObj")){ hideObjects = !$("showObj").checked; if (view === "scenes") renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
-  if (e.target.closest("#filtBtn")){ const open = $("filtPanel").hidden; $("filtPanel").hidden = !open; $("filtBtn").setAttribute("aria-expanded", String(open)); }
+  if (e.target.closest("#filtBtn")){ const open = $("filtPanel").hidden; setPanel("filt", open); setPanel("sort", false); }
+  if (e.target.closest("#sortBtn")){ const open = $("sortPanel").hidden; setPanel("sort", open); setPanel("filt", false); }
   const ln = e.target.closest("[data-l]")?.dataset.l;
   if (ln){ if (ln === "__clear") lineFilter.clear(); else if (lineFilter.has(ln)) lineFilter.delete(ln); else lineFilter.add(ln); renderChips(); renderGrid(); renderResults(); }
   const t = e.target.closest("[data-t]")?.dataset.t;
@@ -752,7 +757,7 @@ document.addEventListener("click", e => {
   const v = e.target.closest("[data-v]")?.dataset.v;
   if (v && v !== view) setView(v);
   const s = e.target.closest("[data-s]")?.dataset.s;
-  if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
+  if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); $("sortLbl").textContent = e.target.closest("[data-s]").textContent; setPanel("sort", false); renderGrid(); }
 });
 $("q").addEventListener("input", renderGrid);
 const nOf = t => NAMES.filter(n => TYPE[n] === t).length;
