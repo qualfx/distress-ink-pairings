@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distress Ink Pairings</title>
+<style>
+  :root { --bg:#f6f1e7; --ink:#2a2622; --muted:#7a7066; --line:#ddd3c2; --card:#fffdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 Georgia,"Times New Roman",serif; }
+  header { padding:28px 20px 8px; max-width:1000px; margin:0 auto; }
+  h1 { margin:0; font-size:28px; font-weight:600; }
+  header p { margin:4px 0 0; color:var(--muted); font-family:system-ui,sans-serif; font-size:14px; }
+  main { max-width:1000px; margin:0 auto; padding:12px 20px 60px; display:grid; gap:24px; grid-template-columns:1fr; }
+  @media (min-width:860px){ main{ grid-template-columns: 1fr 1fr; align-items:start; } .results{ position:sticky; top:16px; } }
+  input[type=search]{ width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); font:16px system-ui,sans-serif; margin-bottom:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+  .ink { border:2px solid transparent; background:var(--card); border-radius:10px; padding:6px; cursor:pointer; text-align:left; font:12px/1.25 system-ui,sans-serif; color:var(--ink); }
+  .ink:hover { border-color:var(--line); }
+  .ink[aria-pressed=true] { border-color:var(--ink); }
+  .sw { display:block; height:44px; border-radius:6px; margin-bottom:5px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .sel { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+  .sel .sw { width:72px; height:72px; margin:0; border-radius:10px; flex:none; }
+  .sel h2 { margin:0; font-size:22px; font-weight:600; }
+  .sel small { color:var(--muted); font-family:system-ui,sans-serif; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  .tabs button { border:1px solid var(--line); background:transparent; border-radius:999px; padding:5px 12px; font:13px system-ui,sans-serif; cursor:pointer; color:var(--ink); }
+  .tabs button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .desc { color:var(--muted); font:13px system-ui,sans-serif; margin:0 0 12px; }
+  .slot { margin-bottom:14px; }
+  .slot h3 { margin:0 0 6px; font:600 11px system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .match { display:flex; gap:8px; align-items:center; background:var(--bg); border-radius:8px; padding:6px 10px 6px 6px; cursor:pointer; border:0; font:13px system-ui,sans-serif; color:var(--ink); }
+  .match .sw { width:34px; height:34px; margin:0; }
+  .strip { display:flex; height:54px; border-radius:10px; overflow:hidden; margin-top:6px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  .strip span { flex:1; }
+  .how{font:13px system-ui,sans-serif;color:var(--muted);margin-bottom:4px}.how summary{cursor:pointer}.how p{margin:6px 0 0}
+  .fam{margin:18px 0 8px;font:600 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .fam i{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.chips a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:12px system-ui,sans-serif;color:var(--ink);text-decoration:none;background:var(--card)}
+  .backbtn{display:block;width:100%;margin-top:14px;padding:12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font:14px system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  @media (min-width:860px){ .backbtn{display:none} }
+  * { -webkit-tap-highlight-color:transparent; }
+  .tabs button,.chips a{ min-height:36px; display:inline-flex; align-items:center; }
+  .results{ scroll-margin-top:12px; }
+  .note { margin-top:18px; color:var(--muted); font:12px/1.4 system-ui,sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Distress Ink Pairings</h1>
+  <p>Pick a Tim Holtz Distress Ink to see which other inks go with it.</p>
+</header>
+<main>
+  <section>
+    <input type="search" id="q" placeholder="Search inks…" aria-label="Search inks">
+    <div class="tabs" role="group" aria-label="Sort inks" id="sorts">
+      <button data-s="family" aria-pressed="true">By color group</button>
+      <button data-s="rainbow" aria-pressed="false">Rainbow</button>
+      <button data-s="alpha" aria-pressed="false">A–Z</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="grid"></div>
+  </section>
+  <section class="results panel" id="results" aria-live="polite"></section>
+</main>
+
+<script>
+// Approximate on-paper swatch colors (hand-estimated; real inks vary by paper and layering).
+const INKS = {
+"Abandoned Coral":"#E3897C","Aged Mahogany":"#7A3328","Antique Linen":"#E8D9BC","Barn Door":"#8E3B34",
+"Black Soot":"#2B2B2B","Blueprint Sketch":"#3B6FA3","Broken China":"#6F9AAE","Brushed Corduroy":"#C49A7C",
+"Bundled Sage":"#8A9A7B","Candied Apple":"#A7322F","Carved Pumpkin":"#D5742B","Chipped Sapphire":"#3F6B93",
+"Cracked Pistachio":"#B6BE8F","Crushed Olive":"#7C7A3C","Dried Marigold":"#E0A93B","Dusty Concord":"#7F6A8B",
+"Evergreen Bough":"#3F6B4F","Faded Jeans":"#6F8FAE","Festive Berries":"#8E2D4A","Fired Brick":"#9A3F2E",
+"Fossilized Amber":"#D69A3D","Frayed Burlap":"#B79B76","Gathered Twigs":"#8C6F52","Ground Espresso":"#4A3426",
+"Hickory Smoke":"#8C7A67","Iced Spruce":"#6E9A97","Kitsch Flamingo":"#E4698C","Lucky Clover":"#5E9A4F",
+"Mermaid Lagoon":"#3C9AA3","Milled Lavender":"#A99BBF","Mowed Lawn":"#6FA14B","Mustard Seed":"#D8A92B",
+"Old Paper":"#E0CDA6","Peacock Feathers":"#1F7A86","Picked Raspberry":"#B13A5E","Pine Needles":"#3D5A3E",
+"Prize Ribbon":"#3E4F9A","Pumice Stone":"#9A9690","Ripe Persimmon":"#E0612D","Rusty Hinge":"#A5502C",
+"Salty Ocean":"#8DB4B8","Salvaged Patina":"#6A9A8C","Scattered Straw":"#D9B864","Seedless Preserves":"#6E3A5B",
+"Shabby Shutters":"#7FA2A0","Speckled Egg":"#8FB7B0","Spiced Marmalade":"#E58B2B","Spun Sugar":"#EAB6C0",
+"Squeezed Lemonade":"#E8D25A","Stormy Sky":"#6B7C8F","Tarnished Brass":"#A8864A","Tattered Rose":"#C97A86",
+"Tea Dye":"#D8B98A","Tumbled Glass":"#A6B8B4","Twisted Citron":"#B9C45A","Uncharted Mariner":"#4F6D8A",
+"Victorian Velvet":"#6E3D5E","Villainous Potion":"#5A3A6B","Vintage Photo":"#8A6A55","Walnut Stain":"#5A3E2B",
+"Weathered Wood":"#A59C8F","Wild Honey":"#E2A53C","Wilted Violet":"#9A82A6","Worn Lipstick":"#C1403E"
+};
+
+// ---- color math (sRGB hex <-> OKLCH) ----
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255);
+const lin = c => c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4;
+function toOklab(hex){
+  const [r,g,b] = hex2rgb(hex).map(lin);
+  const l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b),
+        m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),
+        s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  return [0.2104542553*l+0.7936177850*m-0.0040720468*s,
+          1.9779984951*l-2.4285922050*m+0.4505937099*s,
+          0.0259040371*l+0.7827717662*m-0.8086757660*s];
+}
+const toLch = hex => { const [L,a,b]=toOklab(hex); return {L, C:Math.hypot(a,b), h:(Math.atan2(b,a)*180/Math.PI+360)%360}; };
+const lchToLab = ({L,C,h}) => [L, C*Math.cos(h*Math.PI/180), C*Math.sin(h*Math.PI/180)];
+const dist = (p,q) => Math.hypot(p[0]-q[0], (p[1]-q[1]), (p[2]-q[2]));
+
+const NAMES = Object.keys(INKS);
+const LAB = Object.fromEntries(NAMES.map(n => [n, toOklab(INKS[n])]));
+const LCH = Object.fromEntries(NAMES.map(n => [n, toLch(INKS[n])]));
+const NEUTRAL_C = 0.04; // below this, hue is meaningless
+
+// Nearest real inks to a target Lab point, skipping any in `skip`.
+function nearest(target, skip, n){
+  return NAMES.filter(x => !skip.has(x))
+    .sort((a,b) => dist(LAB[a],target)-dist(LAB[b],target)).slice(0,n);
+}
+
+const HARMONIES = {
+  "Opposite":      { term:"complementary", desc:"The color across the wheel from yours. Strong contrast that makes each color pop. Great for a focal accent.", slots:[["Pops against it",180]] },
+  "Neighbors":     { term:"analogous", desc:"Colors right next to yours on the wheel. Soft, calm and cohesive, like a sunset.", slots:[["One side",-30],["Other side",30]] },
+  "Trio":          { term:"triadic", desc:"Three colors spaced evenly around the wheel. Lively but balanced. Let one lead and use the others in small amounts.", slots:[["Second color",120],["Third color",240]] },
+  "Softer opposite": { term:"split-complementary", desc:"Contrast like Opposite, but using the two colors beside the opposite one. Less clash, still plenty of pop.", slots:[["Option A",150],["Option B",210]] },
+  "Quartet":       { term:"tetradic", desc:"Four colors: two opposite pairs. Rich and busy, so pick one to dominate.", slots:[["Second color",90],["Third color",180],["Fourth color",270]] },
+  "Light & dark":  { term:"tonal", desc:"The same color, lighter and darker. Good for shading, layering and backgrounds.", slots:[["Lighter",null,+0.15],["Darker",null,-0.15]] },
+};
+
+let selected = "Tattered Rose", mode = "Opposite", sortBy = "family";
+const $ = id => document.getElementById(id);
+
+function swatchBtn(name){
+  return `<button class="ink" data-n="${name}" aria-pressed="${name===selected}">
+    <span class="sw" style="background:${INKS[name]}"></span>${name}</button>`;
+}
+const FAMILIES = ["Reds & pinks","Oranges & yellows","Greens","Blues & teals","Purples","Browns & neutrals"];
+function family(n){
+  const {L,C,h} = LCH[n];
+  if (C < 0.02) return "Browns & neutrals";
+  if (h>=40 && h<110 && (C<0.09 || L<0.5)) return "Browns & neutrals";
+  if (h>=15 && h<40 && L<0.45) return "Browns & neutrals";
+  if (h>=320 && L<0.45) return "Purples";
+  if (h>=340 || h<40) return "Reds & pinks";
+  if (h<110) return "Oranges & yellows";
+  if (h<170) return "Greens";
+  if (h<270) return "Blues & teals";
+  return "Purples";
+}
+const FAM = Object.fromEntries(FAMILIES.map(f=>[f,NAMES.filter(n=>family(n)===f).sort((a,b)=>LCH[b].L-LCH[a].L)]));
+const slug = f => "f-"+f.replace(/\W+/g,"-");
+// Rainbow: red -> orange -> yellow -> green -> blue -> purple -> pink; grays/browns last, light to dark.
+const RAINBOW = [...NAMES].sort((a,b)=>{
+  const na=family(a)==="Browns & neutrals", nb=family(b)==="Browns & neutrals";
+  if (na!==nb) return na-nb;
+  if (na) return LCH[b].L-LCH[a].L;
+  const ha=(LCH[a].h+335)%360, hb=(LCH[b].h+335)%360; // start the wheel at pink-red
+  return ha-hb;
+});
+function renderGrid(){
+  const q = $("q").value.trim().toLowerCase(), match = n=>n.toLowerCase().includes(q);
+  $("chips").style.display = sortBy==="family" ? "" : "none";
+  let html;
+  if (sortBy==="family"){
+    html = FAMILIES.map(f=>{
+      const items = FAM[f].filter(match); if(!items.length) return "";
+      return `<h3 class="fam" id="${slug(f)}"><i style="background:${INKS[items[items.length>>1]]}"></i>${f}</h3><div class="grid">${items.map(swatchBtn).join("")}</div>`;
+    }).join("");
+  } else {
+    const list = (sortBy==="alpha" ? NAMES : RAINBOW).filter(match);
+    html = list.length ? `<div class="grid">${list.map(swatchBtn).join("")}</div>` : "";
+  }
+  $("grid").innerHTML = html || `<p class="desc">No inks match.</p>`;
+}
+
+function renderResults(){
+  const base = LCH[selected], neutral = base.C < NEUTRAL_C, h = HARMONIES[mode];
+  const used = new Set([selected]);
+  const slots = h.slots.map(([label,rot,dL]) => {
+    let t;
+    if (dL !== undefined) t = lchToLab({L:Math.min(.97,Math.max(.1,base.L+dL)), C:base.C, h:base.h});
+    else t = lchToLab({L:base.L, C:neutral?0.1:base.C, h:base.h+rot});
+    const picks = nearest(t, used, 2);
+    picks.forEach(p => used.add(p));
+    return {label, picks};
+  });
+  const strip = [selected, ...slots.map(s=>s.picks[0])];
+  $("results").innerHTML = `
+    <div class="sel"><span class="sw" style="background:${INKS[selected]}"></span>
+      <div><h2>${selected}</h2><small>${INKS[selected]} · hue ${Math.round(base.h)}°${neutral?" · neutral":""}</small></div></div>
+    <details class="how"><summary>How do these work?</summary>
+      <p>Imagine a color wheel: red, orange, yellow, green, blue, purple, then back to red. Colors in certain spots relative to yours tend to look good together. Pick a style below and the app finds the closest real Distress Ink to each spot.</p></details>
+    <div class="tabs" role="group" aria-label="Pairing style">
+      ${Object.keys(HARMONIES).map(k=>`<button data-m="${k}" aria-pressed="${k===mode}">${k}</button>`).join("")}
+    </div>
+    <p class="desc">${h.desc} <em>(Designers call this &ldquo;${h.term}&rdquo;.)</em>${neutral && h.slots[0][2]===undefined ? " This ink is close to gray, so it has no clear color direction. Try Light &amp; dark." : ""}</p>
+    ${slots.map(s=>`<div class="slot"><h3>${s.label}</h3><div class="row">
+      ${s.picks.map(p=>`<button class="match" data-n="${p}"><span class="sw" style="background:${INKS[p]}"></span>${p}</button>`).join("")}
+    </div></div>`).join("")}
+    <h3 style="margin:0;font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Palette</h3>
+    <div class="strip">${strip.map(n=>`<span style="background:${INKS[n]}" title="${n}"></span>`).join("")}</div>
+    <button id="back" class="backbtn">↑ Pick another ink</button>
+    <p class="note">Swatches are approximate screen colors. Real inks shift with paper, blending and water, so test on your cardstock. Click any match to jump to it.</p>`;
+}
+
+document.addEventListener("click", e => {
+  const n = e.target.closest("[data-n]")?.dataset.n, m = e.target.closest("[data-m]")?.dataset.m;
+  if (n){
+    selected = n; renderGrid(); renderResults();
+    // On phones the results sit below the list, so bring them into view.
+    if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  if (e.target.closest("#back")) $("q").scrollIntoView({behavior:"smooth", block:"start"});
+  if (m){ mode = m; renderResults(); }
+  const s = e.target.closest("[data-s]")?.dataset.s;
+  if (s){ sortBy = s; document.querySelectorAll("#sorts button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.s===s)); renderGrid(); }
+});
+$("q").addEventListener("input", renderGrid);
+$("chips").innerHTML = FAMILIES.map(f=>`<a href="#${slug(f)}">${f}</a>`).join("");
+renderGrid(); renderResults();
+</script>
+</body>
+</html>
