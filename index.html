@@ -89,7 +89,7 @@
   <div class="settings" id="themeCtl"><span>Page theme:</span>
     <div class="tabs" id="themes" role="group" aria-label="Page theme"><button data-t="off" aria-pressed="false">Off</button><button data-t="trio" aria-pressed="true">Trio</button><button data-t="quartet" aria-pressed="false">Quartet</button></div>
     <span id="themelabel"></span></div>
-  <div class="settings" id="sceneCtl" hidden><div class="tabs"><button id="hideObj" aria-pressed="false">Hide objects</button></div></div>
+  <div class="settings" id="sceneCtl" hidden><span id="objLabel">Sun, moon &amp; ground:</span><div class="tabs" role="group" aria-labelledby="objLabel"><button id="hideObj" aria-pressed="false">Hide</button></div><span id="objNote"></span></div>
 </header>
 <main>
   <section id="inkPane">
@@ -616,7 +616,7 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-p]")?.dataset.p;
   const o = e.target.closest("[data-o]")?.dataset.o;
   if (o !== undefined){ option = +o; renderScenes(); }
-  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; $("hideObj").setAttribute("aria-pressed", String(hideObjects)); if (view === "scenes") renderScenes(); }
+  if (e.target.closest("#hideObj")){ hideObjects = !hideObjects; $("hideObj").setAttribute("aria-pressed", String(hideObjects)); $("objNote").textContent = hideObjects ? "Hidden: showing the background only" : ""; if (view === "scenes") renderScenes(); }
   if (p){ scene = p; option = 0; renderScenes();
     if (!matchMedia("(min-width:860px)").matches) $("results").scrollIntoView({behavior:"smooth", block:"start"}); }
   const t = e.target.closest("[data-t]")?.dataset.t;
